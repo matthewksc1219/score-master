@@ -20,3 +20,7 @@
 ## 使用
 
 開啟 GitHub Pages 網址即可使用；亦可下載 `index.html` 用瀏覽器開啟，毋須安裝。
+
+## 授權
+
+MIT License 開源，冇廣告版、免費、任何人都可以用。見 [LICENSE](LICENSE)。
