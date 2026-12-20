@@ -782,6 +782,25 @@ function defaultGroups(){var g=[];for(var i=0;i<8;i++)g.push({name:"第"+CN[i]+"
 function defaultRound(){return{current:1,total:0,records:[],startScores:[0,0,0,0,0,0,0,0],initialScores:[0,0,0,0,0,0,0,0],finished:false};}
 function defaultTimer(){return{mode:"countdown",durationSec:300,remainingMs:300000,elapsedMs:0,running:false,endAt:null,startedAt:null,finished:false,muted:false,autoNextRound:false,autoStartNext:false,collapsed:false};}
 var state={count:3,groups:defaultGroups(),denoms:DEFAULT_DENOMS.slice(),theme:"minimal",mode:"dark",history:[],initialized:false,round:defaultRound(),timer:defaultTimer()};
+// Buzzer HK sync: #buzzer=<base64url [{name,score,color}]>
+try{
+  var bm=location.hash.match(/#buzzer=([A-Za-z0-9_-]+)/);
+  if(bm){
+    var bdata=JSON.parse(decodeURIComponent(escape(atob(
+      bm[1].replace(/-/g,"+").replace(/_/g,"/")))));
+    if(Array.isArray(bdata)&&bdata.length>=2){
+      state.count=Math.min(8,bdata.length);
+      bdata.slice(0,8).forEach(function(g,i){
+        state.groups[i].name=String(g.name||state.groups[i].name);
+        var sc=parseFloat(g.score); state.groups[i].score=isFinite(sc)?sc:0;
+        if(/^#[0-9a-fA-F]{6}$/.test(g.color||""))state.groups[i].color=g.color;
+      });
+      state.initialized=true;
+      localStorage.setItem(KEY,JSON.stringify(state));
+      history.replaceState(null,"",location.pathname+location.search);
+    }
+  }
+}catch(e){}
 var undoStack=[];
 var lastDelta={};
 var firstOpen=true;
