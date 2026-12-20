@@ -624,7 +624,7 @@ function render(){
     html+='<div class="spacer"><div class="breakdown">'
       +'<div class="bd-box"><div class="bd-label">'+(state.round.finished?"競賽已完成":"本回合得分（第 "+state.round.current+" 回合）")+'</div>'
       +'<div class="bd-value'+(rd>0?" up":rd<0?" down":"")+'">'+fmtDelta(rd)+'</div></div>'
-      +'<div class="bd-box"><div class="bd-label">已完成回合小計</div>'
+      +'<div class="bd-box"><div class="bd-label">已完成小計</div>'
       +'<div class="bd-value">'+fmt(sub)+'</div>'
       +(ini!==0?'<div class="bd-sub">含起始分 '+fmt(ini)+'</div>':"")
       +'</div></div>'
