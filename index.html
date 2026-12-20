@@ -1,0 +1,1174 @@
+<!doctype html>
+<html lang="zh-Hant" data-theme="minimal" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>計分系統 MASTER</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#0a1120;--header:#0c1425;--card:#1a2436;--card2:#111a2b;--border:#2a364d;--border-soft:#232f47;
+  --text:#f1f5f9;--muted:#94a3b8;--gold:#f5b921;--accent:#f59e0b;--accent-text:#fff;
+  --btn:#1e293b;--btn-border:#334155;--btn-text:#e2e8f0;
+  --plus-bg:#0f3d36;--plus-text:#34e0ae;--plus-border:#1f6f5f;
+  --minus-bg:#3d1f2e;--minus-text:#fb7d95;--minus-border:#6d3049;
+  --input-bg:#0e1729;--shadow:0 18px 40px rgba(0,0,0,.35);--leader:#f5b921;
+}
+html[data-theme="neon"]{--bg:#0d0620;--header:#140a30;--card:#1d1140;--card2:#120830;--border:#4c2a85;--border-soft:#37206b;--gold:#22d3ee;--accent:#d946ef;--btn:#241254;--btn-border:#5b21b6;--plus-bg:#063a3a;--plus-text:#2dd4bf;--plus-border:#0f766e;--minus-bg:#3b0a3a;--minus-text:#f0abfc;--minus-border:#a21caf;--input-bg:#150a33;--leader:#22d3ee}
+html[data-theme="pastel"]{--bg:#241f33;--header:#2c2540;--card:#38304f;--card2:#2c2540;--border:#554a73;--border-soft:#463c61;--gold:#fbbf24;--accent:#fb923c;--btn:#443a5f;--btn-border:#6b5b8f;--plus-bg:#1e4d42;--plus-text:#6ee7b7;--plus-border:#2f7a66;--minus-bg:#5b2a3d;--minus-text:#fda4af;--minus-border:#8f4258;--input-bg:#2c2540;--leader:#fbbf24}
+html[data-theme="blackgold"]{--bg:#0a0a0a;--header:#111111;--card:#1a1a17;--card2:#10100e;--border:#4a3f22;--border-soft:#38301c;--gold:#e8c15a;--accent:#c99612;--btn:#22221c;--btn-border:#5c4d26;--btn-text:#f5e7c1;--plus-bg:#2a2410;--plus-text:#e8c15a;--plus-border:#8a6d1f;--minus-bg:#331a12;--minus-text:#fca97a;--minus-border:#7a3b22;--input-bg:#121210;--leader:#e8c15a}
+html[data-mode="light"]{--bg:#eef2f7;--header:#ffffff;--card:#ffffff;--card2:#f1f5f9;--border:#cbd5e1;--border-soft:#e2e8f0;--text:#0f172a;--muted:#64748b;--gold:#b45309;--btn:#f1f5f9;--btn-border:#cbd5e1;--btn-text:#1e293b;--plus-bg:#d1fae5;--plus-text:#047857;--plus-border:#6ee7b7;--minus-bg:#ffe4e6;--minus-text:#be123c;--minus-border:#fda4af;--input-bg:#ffffff;--shadow:0 14px 34px rgba(15,23,42,.12)}
+html[data-mode="light"][data-theme="neon"]{--bg:#f0eaff;--header:#ffffff;--card:#ffffff;--card2:#ede9fe;--border:#c4b5fd;--gold:#7c3aed;--accent:#c026d3;--leader:#7c3aed}
+html[data-mode="light"][data-theme="pastel"]{--bg:#fdf2f8;--header:#ffffff;--card:#ffffff;--card2:#fce7f3;--border:#f9a8d4;--gold:#db2777;--accent:#f97316;--leader:#db2777}
+html[data-mode="light"][data-theme="blackgold"]{--bg:#faf6ea;--header:#ffffff;--card:#fffdf5;--card2:#f5ecd2;--border:#d6c27a;--gold:#92600a;--accent:#b8860b;--leader:#b8860b}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:"PingFang TC","PingFang HK","Microsoft JhengHei","Noto Sans TC",system-ui,-apple-system,sans-serif;min-height:100vh;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));transition:background .25s,color .25s}
+button,select,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+/* ===== Header ===== */
+header{position:sticky;top:0;z-index:30;background:var(--header);border-bottom:1px solid var(--border-soft);display:flex;align-items:center;gap:14px;padding:10px 18px;flex-wrap:wrap}
+.brand{font-size:21px;font-weight:800;letter-spacing:.02em;white-space:nowrap;display:flex;align-items:center;gap:9px}
+.brand .trophy{font-size:22px}
+.toolbar{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.tool{background:var(--btn);color:var(--btn-text);border:1px solid var(--btn-border);border-radius:9px;padding:8px 13px;font-size:14px;font-weight:600;min-height:38px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:filter .15s,transform .1s}
+.tool:hover{filter:brightness(1.18)}
+.tool:active{transform:scale(.97)}
+.tool.batch{color:#fbbf24;border-color:#92600a;background:rgba(245,158,11,.10)}
+html[data-mode="light"] .tool.batch{color:#b45309}
+.tool.reset{color:#fb7185;border-color:#7f1d2d;background:rgba(244,63,94,.08)}
+html[data-mode="light"] .tool.reset{color:#be123c}
+.tool:disabled{opacity:.4;cursor:not-allowed}
+select.tool{appearance:none;-webkit-appearance:none;padding-right:26px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 15px) 55%,calc(100% - 10px) 55%;background-size:5px 5px;background-repeat:no-repeat}
+select.tool option{color:#0f172a;background:#fff}
+.tool .hl{color:var(--gold);font-weight:800}
+/* ===== Board ===== */
+main{padding:22px;max-width:1800px;margin:0 auto}
+.board{display:grid;gap:22px}
+.board[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.board[data-count="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.board[data-count="4"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+.board[data-count="5"],.board[data-count="6"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.board[data-count="7"],.board[data-count="8"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1180px){.board[data-count="4"],.board[data-count="7"],.board[data-count="8"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){
+  .board[data-count="3"],.board[data-count="5"],.board[data-count="6"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+  main{padding:16px}
+}
+@media(max-width:640px){
+  .board{grid-template-columns:1fr!important;gap:16px}
+  header{padding:10px 12px}
+  .brand{font-size:18px}
+  .toolbar{margin-left:0;justify-content:flex-start;width:100%}
+  .tool{padding:8px 10px;font-size:13px}
+  main{padding:14px 12px 22px}
+}
+.card{min-width:0;background:var(--card);border:1.5px solid var(--border-soft);border-radius:18px;padding:26px 26px 22px;display:flex;flex-direction:column;box-shadow:var(--shadow);min-height:min(72vh,760px);position:relative;transition:border-color .3s}
+.board[data-count="5"] .card,.board[data-count="6"] .card,.board[data-count="7"] .card,.board[data-count="8"] .card{min-height:430px}
+@media(max-width:900px){.card{min-height:480px}}
+@media(max-width:640px){.card{min-height:430px;padding:20px 18px 18px}}
+.card.leader{border-color:var(--leader);box-shadow:0 0 0 1px var(--leader),var(--shadow)}
+.team-name{text-align:center;color:var(--gold);font-size:clamp(22px,2.4vw,30px);font-weight:800;margin:0 0 22px;word-break:break-word}
+.team-name .crown{font-size:.85em;margin-right:6px}
+.score-box{background:var(--card2);border:1px solid var(--border-soft);border-radius:14px;min-height:clamp(150px,24vh,240px);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:12px}
+.score{font-size:clamp(64px,7.5vw,104px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;text-align:center;word-break:break-all}
+.score.pop{animation:pop .38s ease}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.14)}100%{transform:scale(1)}}
+.score-box.flash-up{animation:flashUp .55s ease}
+.score-box.flash-down{animation:flashDown .55s ease}
+@keyframes flashUp{0%{box-shadow:inset 0 0 0 2px var(--plus-text),inset 0 0 60px rgba(52,224,174,.35)}100%{box-shadow:none}}
+@keyframes flashDown{0%{box-shadow:inset 0 0 0 2px var(--minus-text),inset 0 0 60px rgba(251,125,149,.35)}100%{box-shadow:none}}
+.float-delta{position:absolute;top:14px;right:18px;font-size:24px;font-weight:800;pointer-events:none;animation:floatUp 1.1s ease forwards}
+.float-delta.up{color:var(--plus-text)}.float-delta.down{color:var(--minus-text)}
+@keyframes floatUp{0%{opacity:0;transform:translateY(10px)}20%{opacity:1}100%{opacity:0;transform:translateY(-26px)}}
+.spacer{flex:1;display:flex;align-items:center;justify-content:center;min-height:26px;padding:10px 0}
+.last-change{font-size:15px;font-weight:700;color:var(--muted);border:1px solid var(--border-soft);border-radius:999px;padding:4px 14px;visibility:hidden}
+.last-change.show{visibility:visible}
+.last-change.up{color:var(--plus-text)}.last-change.down{color:var(--minus-text)}
+.controls{display:flex;flex-direction:column;gap:10px}
+.denom-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.denom{min-width:0;border-radius:9px;padding:11px 2px;font-size:16px;font-weight:700;min-height:44px;border:1px solid;transition:filter .15s,transform .08s;font-variant-numeric:tabular-nums}
+.denom:hover{filter:brightness(1.25)}
+.denom:active{transform:scale(.95)}
+.denom.plus{background:var(--plus-bg);color:var(--plus-text);border-color:var(--plus-border)}
+.denom.minus{background:var(--minus-bg);color:var(--minus-text);border-color:var(--minus-border)}
+.custom-row{display:flex;gap:8px}
+.custom-row input{flex:1;min-width:0;background:var(--input-bg);border:1px solid var(--btn-border);border-radius:9px;color:var(--text);text-align:center;font-size:15px;padding:10px 8px;min-height:44px}
+.custom-row input::placeholder{color:var(--muted)}
+.custom-row input.err{border-color:#f43f5e;animation:shake .35s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.submit{background:var(--accent);color:var(--accent-text);border:none;border-radius:9px;width:46px;min-height:44px;font-size:14px;font-weight:800;line-height:1.25;padding:4px 0;flex:none;transition:filter .15s,transform .08s}
+.submit:hover{filter:brightness(1.12)}
+.submit:active{transform:scale(.95)}
+/* ===== Modals ===== */
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(4,8,18,.62);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);display:none;align-items:center;justify-content:center;padding:18px;overflow-y:auto}
+.overlay.open{display:flex}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:20px;width:100%;max-width:580px;padding:34px 40px 30px;box-shadow:0 30px 70px rgba(0,0,0,.5);margin:auto}
+@media(max-width:640px){.modal{padding:26px 20px 22px}}
+.modal h2{text-align:center;color:var(--gold);font-size:27px;margin:0 0 8px;font-weight:800}
+.modal .sub{text-align:center;color:var(--muted);font-size:15px;margin:0 0 24px}
+.mode-toggle{display:flex;gap:8px;justify-content:center;margin-bottom:18px}
+.mode-toggle[hidden]{display:none}
+.mode-toggle button{background:var(--btn);color:var(--btn-text);border:1px solid var(--btn-border);border-radius:999px;padding:8px 20px;font-weight:700;min-height:38px}
+.mode-toggle button.on{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.setup-rows{display:flex;flex-direction:column;gap:14px;max-height:52vh;overflow-y:auto;padding-right:2px}
+.setup-row{display:flex;background:var(--card2);border:1px solid var(--border-soft);border-radius:14px;padding:14px 18px;gap:16px;align-items:stretch}
+.setup-row .field{flex:1;min-width:0}
+.setup-row .field.score-field{flex:0 0 34%;border-left:1px solid var(--border);padding-left:16px}
+.setup-row label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+.setup-row input{width:100%;background:transparent;border:none;color:var(--text);font-size:20px;font-weight:700;padding:2px 0;min-height:32px}
+.setup-row input.name-input{color:var(--gold)}
+.setup-row input:focus{outline:none;border-bottom:2px solid var(--accent)}
+.setup-row input.err{border-bottom:2px solid #f43f5e}
+.modal-actions{display:flex;gap:12px;margin-top:26px}
+.modal-actions button{flex:1;border-radius:12px;padding:15px 10px;font-size:17px;font-weight:800;min-height:52px;border:none;transition:filter .15s}
+.modal-actions button:hover{filter:brightness(1.12)}
+.btn-cancel{background:var(--btn);color:var(--btn-text);border:1px solid var(--btn-border)!important}
+.btn-primary{background:var(--accent);color:var(--accent-text)}
+.denom-edit{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.denom-edit .field{text-align:center}
+.denom-edit label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+.denom-edit input{width:100%;background:var(--input-bg);border:1px solid var(--btn-border);border-radius:10px;color:var(--text);text-align:center;font-size:20px;font-weight:800;padding:11px 2px;min-height:48px}
+.denom-edit input.err{border-color:#f43f5e}
+.link-btn{background:none;border:none;color:var(--gold);font-weight:700;text-decoration:underline;padding:10px;min-height:40px}
+.center{text-align:center}
+.reset-opts{display:flex;flex-direction:column;gap:12px}
+.reset-opts button{border-radius:12px;padding:16px;font-size:16px;font-weight:800;min-height:54px;border:1px solid var(--btn-border);background:var(--btn);color:var(--btn-text);text-align:left}
+.reset-opts button small{display:block;font-weight:500;color:var(--muted);font-size:13px;margin-top:3px}
+.reset-opts button.danger{border-color:#7f1d2d;color:#fb7185}
+html[data-mode="light"] .reset-opts button.danger{color:#be123c}
+.history-list{max-height:46vh;overflow-y:auto;border:1px solid var(--border-soft);border-radius:12px}
+.history-list table{width:100%;border-collapse:collapse;font-size:14px}
+.history-list th,.history-list td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--border-soft)}
+.history-list th{color:var(--muted);font-size:12px;position:sticky;top:0;background:var(--card)}
+.history-empty{padding:30px;text-align:center;color:var(--muted)}
+.delta-up{color:var(--plus-text);font-weight:800}.delta-down{color:var(--minus-text);font-weight:800}
+.history-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.history-tools button{flex:1;min-width:120px;background:var(--btn);color:var(--btn-text);border:1px solid var(--btn-border);border-radius:10px;padding:11px 8px;font-weight:700;min-height:44px}
+.history-tools button:disabled{opacity:.4;cursor:not-allowed}
+/* ===== Match bar: timer + rounds ===== */
+.match-bar{background:var(--card);border:1px solid var(--border-soft);border-radius:16px;padding:14px 18px;margin-bottom:20px;box-shadow:var(--shadow)}
+.match-body{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.match-summary{display:none;align-items:center;gap:12px;font-weight:700;flex-wrap:wrap}
+.match-bar.collapsed .match-body{display:none}
+.match-bar.collapsed .match-summary{display:flex}
+.summary-timer{font-variant-numeric:tabular-nums;font-size:22px;font-weight:800}
+.summary-status{color:var(--muted);font-size:14px}
+.collapse-btn{margin-left:auto}
+.timer-block{display:flex;align-items:center;gap:14px}
+.timer-display{font-size:clamp(44px,5vw,64px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.02em;text-align:center;min-width:2.6em}
+.timer-display.warn{color:#fb923c;animation:timerPulse 1s ease infinite}
+html[data-mode="light"] .timer-display.warn{color:#ea580c}
+.timer-display.done{color:#f43f5e;animation:timerFlash .5s ease 6}
+@keyframes timerPulse{50%{opacity:.5}}
+@keyframes timerFlash{50%{opacity:.25;transform:scale(1.07)}}
+.timer-side{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.seg{display:flex;border:1px solid var(--btn-border);border-radius:999px;overflow:hidden}
+.seg button{background:var(--btn);color:var(--btn-text);border:none;padding:8px 15px;font-weight:700;min-height:38px}
+.seg button.on{background:var(--accent);color:var(--accent-text)}
+.time-up{display:none;background:#f43f5e;color:#fff;font-weight:800;border-radius:999px;padding:5px 14px;font-size:15px}
+.time-up.show{display:inline-block;animation:timerFlash .5s ease 6}
+.match-group{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl-btn{background:var(--btn);color:var(--btn-text);border:1px solid var(--btn-border);border-radius:9px;padding:9px 14px;font-size:15px;font-weight:700;min-height:42px;transition:filter .15s,transform .1s;white-space:nowrap}
+.ctl-btn:hover{filter:brightness(1.18)}
+.ctl-btn:active{transform:scale(.97)}
+.ctl-btn:disabled{opacity:.4;cursor:not-allowed}
+.ctl-btn.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent);font-size:17px;padding:10px 22px}
+.ctl-btn.end-round{color:#fbbf24;border-color:#92600a;background:rgba(245,158,11,.12)}
+html[data-mode="light"] .ctl-btn.end-round{color:#b45309}
+.ctl-btn.finish{color:var(--gold);border-color:var(--leader)}
+.preset-btn.on{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.custom-time{display:flex;gap:6px;align-items:center}
+.custom-time input{width:88px;background:var(--input-bg);border:1px solid var(--btn-border);border-radius:9px;color:var(--text);text-align:center;font-size:15px;padding:9px 6px;min-height:42px}
+.custom-time input.err{border-color:#f43f5e;animation:shake .35s ease}
+.round-label{font-size:21px;font-weight:800;color:var(--gold);white-space:nowrap}
+.last-round-badge{background:#f43f5e;color:#fff;font-size:13px;font-weight:800;border-radius:999px;padding:4px 12px;white-space:nowrap}
+.total-label{color:var(--muted);font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.toggle-btn{background:var(--btn);color:var(--muted);border:1px solid var(--btn-border);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;min-height:38px;white-space:nowrap}
+.toggle-btn::before{content:"○ "}
+.toggle-btn[aria-pressed="true"]{color:var(--plus-text);border-color:var(--plus-border);background:var(--plus-bg)}
+.toggle-btn[aria-pressed="true"]::before{content:"● "}
+.round-change{font-size:14px;font-weight:700;color:var(--muted);border:1px solid var(--border-soft);border-radius:999px;padding:4px 12px;white-space:nowrap}
+.round-change.up{color:var(--plus-text);border-color:var(--plus-border)}
+.round-change.down{color:var(--minus-text);border-color:var(--minus-border)}
+.spacer{gap:8px;flex-wrap:wrap}
+.modal.wide{max-width:880px}
+.modal-note{text-align:center;color:var(--muted);font-size:13px;margin:14px 0 0}
+.round-table td .cum{display:block;font-size:11px;color:var(--muted);font-weight:500}
+.round-table .winner-cell{color:var(--gold);font-weight:700}
+.round-table tfoot td{font-weight:800;background:var(--card2)}
+.round-table tr.provisional td{color:var(--muted);font-style:italic}
+.section-title{color:var(--gold);font-size:18px;margin:22px 0 10px}
+.rank-list{display:flex;flex-direction:column;gap:10px}
+.rank-row{display:flex;align-items:center;gap:14px;background:var(--card2);border:1px solid var(--border-soft);border-radius:14px;padding:13px 18px}
+.rank-row.champion{border-color:var(--leader);box-shadow:0 0 0 1px var(--leader)}
+.rank-medal{font-size:26px;min-width:44px;text-align:center;font-weight:800}
+.rank-name{flex:1;min-width:0;font-size:19px;font-weight:800;color:var(--gold);word-break:break-word}
+.rank-score{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+@media(max-width:640px){
+  .match-bar{padding:12px 14px;margin-bottom:16px}
+  .timer-display{font-size:46px}
+  .match-group{width:100%}
+  .round-table thead{display:none}
+  .round-table tr{display:block;border-bottom:2px solid var(--border);padding:6px 0}
+  .round-table td{display:flex;justify-content:space-between;align-items:baseline;gap:14px;border-bottom:none;padding:5px 12px;text-align:right}
+  .round-table td::before{content:attr(data-label);color:var(--muted);font-weight:600;font-size:13px;text-align:left;flex:none}
+  .round-table td .cum{display:inline;margin-left:6px}
+}
+.toast{position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%) translateY(20px);background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:12px;padding:12px 22px;font-size:15px;font-weight:600;z-index:80;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:92vw;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.45)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="trophy" aria-hidden="true">🏆</span>計分系統 MASTER</div>
+  <nav class="toolbar" aria-label="工具列">
+    <button type="button" class="tool batch" id="btnBatch">🚀 批次設定分數</button>
+    <label class="sr-only" for="selCount" style="position:absolute;left:-9999px">組數</label>
+    <select class="tool" id="selCount" aria-label="組數模式"></select>
+    <button type="button" class="tool" id="btnDenom">⚙️ 設定面額</button>
+    <select class="tool" id="selTheme" aria-label="主題">
+      <option value="minimal">極簡現代</option>
+      <option value="neon">霓虹競技</option>
+      <option value="pastel">柔和粉彩</option>
+      <option value="blackgold">黑金頒獎</option>
+    </select>
+    <button type="button" class="tool" id="btnMode">☀️ 淺色模式</button>
+    <button type="button" class="tool" id="btnUndo">↩️ 復原</button>
+    <button type="button" class="tool" id="btnHistory">🕘 紀錄</button>
+    <button type="button" class="tool" id="btnFullscreen">⛶ 全螢幕</button>
+    <button type="button" class="tool reset" id="btnReset">⚠️ 重設</button>
+  </nav>
+</header>
+
+<main>
+  <section class="match-bar" id="matchBar" aria-label="比賽控制列">
+    <div class="match-summary">
+      <span id="summaryRound">第 1 回合</span>
+      <span class="summary-timer" id="summaryTimer">05:00</span>
+      <span class="summary-status" id="summaryStatus">倒數 · 已暫停</span>
+      <button type="button" class="tool collapse-btn" id="btnExpand">展開 ▾</button>
+    </div>
+    <div class="match-body">
+      <div class="timer-block">
+        <div class="timer-display" id="timerDisplay" role="timer" aria-label="計時器">05:00</div>
+        <div class="timer-side">
+          <div class="seg" role="group" aria-label="計時模式">
+            <button type="button" id="modeCountdown" class="on">倒數</button>
+            <button type="button" id="modeCountup">正計時</button>
+          </div>
+          <span class="time-up" id="timeUp">⏰ 時間到！</span>
+        </div>
+      </div>
+      <div class="match-group" aria-label="計時控制">
+        <button type="button" class="ctl-btn primary" id="btnTimerToggle">▶ 開始</button>
+        <button type="button" class="ctl-btn" id="btnTimerReset">↺ 重設</button>
+        <button type="button" class="ctl-btn" id="btnTimerMinus">-10秒</button>
+        <button type="button" class="ctl-btn" id="btnTimerPlus">+10秒</button>
+        <button type="button" class="ctl-btn" id="btnMute" aria-pressed="false">🔊 開聲</button>
+      </div>
+      <div class="match-group" id="presetGroup" aria-label="倒數預設時間">
+        <button type="button" class="ctl-btn preset-btn" data-sec="30">30秒</button>
+        <button type="button" class="ctl-btn preset-btn" data-sec="60">1分</button>
+        <button type="button" class="ctl-btn preset-btn" data-sec="180">3分</button>
+        <button type="button" class="ctl-btn preset-btn" data-sec="300">5分</button>
+        <button type="button" class="ctl-btn preset-btn" data-sec="600">10分</button>
+        <form class="custom-time" id="customTimeForm">
+          <input id="customTimeInput" type="text" inputmode="numeric" placeholder="分:秒" aria-label="自訂倒數時間（分:秒，例如 2:30）" autocomplete="off">
+          <button type="submit" class="ctl-btn">設定</button>
+        </form>
+      </div>
+      <div class="match-group" aria-label="回合控制">
+        <span class="round-label" id="roundLabel">第 1 回合</span>
+        <span class="last-round-badge" id="lastRoundBadge" hidden>最後回合</span>
+        <label class="total-label">總回合
+          <select class="tool" id="selTotalRounds" aria-label="總回合數"></select>
+        </label>
+        <button type="button" class="ctl-btn end-round" id="btnEndRound">🏁 結束本回合</button>
+        <button type="button" class="ctl-btn" id="btnRoundRecords">📋 回合紀錄</button>
+        <button type="button" class="ctl-btn finish" id="btnFinish">🏆 結束競賽</button>
+      </div>
+      <div class="match-group" aria-label="自動選項">
+        <button type="button" class="toggle-btn" id="tglAutoNext" aria-pressed="false">計時完自動下一回合</button>
+        <button type="button" class="toggle-btn" id="tglAutoStart" aria-pressed="false">自動開始下一回合計時</button>
+        <button type="button" class="tool collapse-btn" id="btnCollapse">收合 ▴</button>
+      </div>
+    </div>
+  </section>
+  <div class="board" id="board" data-count="3"></div>
+</main>
+
+<!-- 競賽初始設定 / 批次設定 -->
+<div class="overlay" id="overlaySetup" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+  <div class="modal">
+    <h2 id="setupTitle">🏁 競賽初始設定</h2>
+    <p class="sub" id="setupSub">請輸入各組的起始分數與名稱</p>
+    <div class="mode-toggle" id="setupModeToggle" hidden>
+      <button type="button" data-mode="set" class="on">設定為</button>
+      <button type="button" data-mode="delta">加減</button>
+    </div>
+    <div class="setup-rows" id="setupRows"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" id="setupCancel">取消</button>
+      <button type="button" class="btn-primary" id="setupConfirm">開始競賽</button>
+    </div>
+  </div>
+</div>
+
+<!-- 設定面額 -->
+<div class="overlay" id="overlayDenom" role="dialog" aria-modal="true" aria-labelledby="denomTitle">
+  <div class="modal">
+    <h2 id="denomTitle">⚙️ 設定面額</h2>
+    <p class="sub">自訂 5 個加減分面額（正整數），即時套用全部組別</p>
+    <div class="denom-edit" id="denomEdit"></div>
+    <div class="center"><button type="button" class="link-btn" id="denomDefault">回復預設 1 / 3 / 5 / 10 / 20</button></div>
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" id="denomCancel">取消</button>
+      <button type="button" class="btn-primary" id="denomConfirm">儲存面額</button>
+    </div>
+  </div>
+</div>
+
+<!-- 重設確認 -->
+<div class="overlay" id="overlayReset" role="dialog" aria-modal="true" aria-labelledby="resetTitle">
+  <div class="modal">
+    <h2 id="resetTitle">⚠️ 重設</h2>
+    <p class="sub">請選擇重設方式（可用「復原」回復）</p>
+    <div class="reset-opts">
+      <button type="button" id="resetScores">只將分數歸零<small>同時重置至第 1 回合、清除回合紀錄並重設計時器；保留組名、組數、面額與主題</small></button>
+      <button type="button" id="resetAll" class="danger">分數連組名一齊還原預設<small>組名回復「第一組、第二組…」，分數歸零，回合與計時器一併重置</small></button>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" id="resetCancel">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- 歷史紀錄 -->
+<div class="overlay" id="overlayHistory" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+  <div class="modal" style="max-width:640px">
+    <h2 id="historyTitle">🕘 加減分紀錄</h2>
+    <p class="sub">最近的變化（最新在最上）</p>
+    <div class="history-list" id="historyList"></div>
+    <div class="history-tools">
+      <button type="button" id="historyUndo">↩️ 復原上一步</button>
+      <button type="button" id="exportCopy">📋 複製成績</button>
+      <button type="button" id="exportCsv">⬇️ 下載 CSV</button>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" id="historyClose">關閉</button>
+    </div>
+  </div>
+</div>
+
+<!-- 結束本回合確認 -->
+<div class="overlay" id="overlayEndRound" role="dialog" aria-modal="true" aria-labelledby="endRoundTitle">
+  <div class="modal">
+    <h2 id="endRoundTitle">🏁 第 1 回合結算</h2>
+    <p class="sub" id="endRoundSub">本回合得分與累計總分</p>
+    <div class="history-list" id="endRoundList"></div>
+    <p class="modal-note">確認後會存入回合紀錄；如按錯，可用「復原」撤銷今次結算。</p>
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" id="endRoundCancel">取消</button>
+      <button type="button" class="btn-primary" id="endRoundConfirm">結束並進入下一回合</button>
+    </div>
+  </div>
+</div>
+
+<!-- 回合紀錄 -->
+<div class="overlay" id="overlayRounds" role="dialog" aria-modal="true" aria-labelledby="roundsTitle">
+  <div class="modal wide">
+    <h2 id="roundsTitle">📋 回合紀錄</h2>
+    <p class="sub">每回合各組得分（括號為累計總分）與勝方</p>
+    <div class="history-list" id="roundRecordsWrap"></div>
+    <div class="history-tools">
+      <button type="button" id="roundsCopy">📋 複製成績</button>
+      <button type="button" id="roundsCsv">⬇️ 下載 CSV</button>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" id="roundsClose">關閉</button>
+    </div>
+  </div>
+</div>
+
+<!-- 結束競賽結算 -->
+<div class="overlay" id="overlayFinal" role="dialog" aria-modal="true" aria-labelledby="finalTitle">
+  <div class="modal wide">
+    <h2 id="finalTitle">🏆 競賽結算</h2>
+    <p class="sub" id="finalSub"></p>
+    <div class="rank-list" id="rankList"></div>
+    <h3 class="section-title">每回合明細</h3>
+    <div class="history-list" id="finalRoundsWrap"></div>
+    <div class="history-tools">
+      <button type="button" id="finalCopy">📋 複製成績</button>
+      <button type="button" id="finalCsv">⬇️ 下載 CSV</button>
+      <button type="button" id="btnNewGame">🔄 開始新競賽</button>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" id="finalClose">關閉</button>
+    </div>
+  </div>
+</div>
+
+<!-- 開始新競賽確認 -->
+<div class="overlay" id="overlayNewGame" role="dialog" aria-modal="true" aria-labelledby="newGameTitle">
+  <div class="modal">
+    <h2 id="newGameTitle">🔄 開始新競賽</h2>
+    <p class="sub">分數歸零、清除回合紀錄、回到第 1 回合並重設計時器；組名、組數、面額與主題保留。（可用「復原」回復）</p>
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" id="newGameCancel">取消</button>
+      <button type="button" class="btn-primary" id="newGameConfirm">開始新競賽</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+var CN=["一","二","三","四","五","六","七","八"];
+var DEFAULT_DENOMS=[1,3,5,10,20];
+var KEY="ji-fen-xi-tong-master-v1";
+function defaultGroups(){var g=[];for(var i=0;i<8;i++)g.push({name:"第"+CN[i]+"組",score:0});return g;}
+function defaultRound(){return{current:1,total:0,records:[],startScores:[0,0,0,0,0,0,0,0],finished:false};}
+function defaultTimer(){return{mode:"countdown",durationSec:300,remainingMs:300000,elapsedMs:0,running:false,endAt:null,startedAt:null,finished:false,muted:false,autoNextRound:false,autoStartNext:false,collapsed:false};}
+var state={count:3,groups:defaultGroups(),denoms:DEFAULT_DENOMS.slice(),theme:"minimal",mode:"dark",history:[],initialized:false,round:defaultRound(),timer:defaultTimer()};
+var undoStack=[];
+var lastDelta={};
+var firstOpen=true;
+try{
+  var raw=localStorage.getItem(KEY);
+  if(raw){
+    var saved=JSON.parse(raw);
+    if(saved&&typeof saved==="object"){
+      if(saved.count>=2&&saved.count<=8)state.count=saved.count;
+      if(Array.isArray(saved.groups)){for(var i=0;i<8;i++){if(saved.groups[i]){state.groups[i].name=String(saved.groups[i].name||state.groups[i].name);var s=parseFloat(saved.groups[i].score);state.groups[i].score=isFinite(s)?s:0;}}}
+      if(Array.isArray(saved.denoms)&&saved.denoms.length===5&&saved.denoms.every(function(d){return Number.isInteger(d)&&d>0;}))state.denoms=saved.denoms.slice();
+      if(["minimal","neon","pastel","blackgold"].indexOf(saved.theme)>=0)state.theme=saved.theme;
+      if(saved.mode==="light"||saved.mode==="dark")state.mode=saved.mode;
+      if(Array.isArray(saved.history))state.history=saved.history.slice(0,200);
+      /* 回合資料遷移：舊版無此欄位時以現分數為本回合基準，不清空組名分數 */
+      if(saved.round&&typeof saved.round==="object"){
+        var sr=saved.round;
+        if(Number.isInteger(sr.current)&&sr.current>=1)state.round.current=sr.current;
+        if(Number.isInteger(sr.total)&&sr.total>=0&&sr.total<=20)state.round.total=sr.total;
+        if(Array.isArray(sr.records))state.round.records=sr.records.filter(function(r){return r&&Array.isArray(r.entries);});
+        if(Array.isArray(sr.startScores)){for(var k=0;k<8;k++){var sv=parseFloat(sr.startScores[k]);state.round.startScores[k]=isFinite(sv)?sv:state.groups[k].score;}}
+        else{for(var k2=0;k2<8;k2++)state.round.startScores[k2]=state.groups[k2].score;}
+        state.round.finished=!!sr.finished;
+      }else{
+        for(var k3=0;k3<8;k3++)state.round.startScores[k3]=state.groups[k3].score;
+      }
+      if(saved.timer&&typeof saved.timer==="object"){
+        var st=saved.timer,dt=defaultTimer();
+        if(st.mode==="countdown"||st.mode==="countup")dt.mode=st.mode;
+        if(isFinite(st.durationSec)&&st.durationSec>0)dt.durationSec=st.durationSec;
+        if(isFinite(st.remainingMs)&&st.remainingMs>=0)dt.remainingMs=st.remainingMs;
+        if(isFinite(st.elapsedMs)&&st.elapsedMs>=0)dt.elapsedMs=st.elapsedMs;
+        dt.running=!!st.running;
+        dt.endAt=isFinite(st.endAt)?st.endAt:null;
+        dt.startedAt=isFinite(st.startedAt)?st.startedAt:null;
+        dt.finished=!!st.finished;
+        dt.muted=!!st.muted;dt.autoNextRound=!!st.autoNextRound;dt.autoStartNext=!!st.autoStartNext;dt.collapsed=!!st.collapsed;
+        if(dt.running&&dt.mode==="countdown"&&!dt.endAt)dt.running=false;
+        if(dt.running&&dt.mode==="countup"&&!dt.startedAt)dt.running=false;
+        state.timer=dt;
+      }
+      state.initialized=!!saved.initialized;
+      firstOpen=!state.initialized;
+    }
+  }
+}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function fmt(n){var r=Math.round(n*100)/100;return String(r);}
+function fmtDelta(n){return (n>0?"+":"")+fmt(n);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+var toastTimer=null;
+function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show");},2600);}
+function nowTime(){var d=new Date();function p(x){return (x<10?"0":"")+x;}return p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());}
+function round2(n){return Math.round(n*100)/100;}
+function roundDelta(i){return round2(state.groups[i].score-(state.round.startScores[i]||0));}
+function timerSnapshot(){
+  var t=JSON.parse(JSON.stringify(state.timer));
+  if(t.running){
+    if(t.mode==="countdown")t.remainingMs=Math.max(0,(t.endAt||Date.now())-Date.now());
+    else t.elapsedMs=t.elapsedMs+Math.max(0,Date.now()-(t.startedAt||Date.now()));
+    t.running=false;t.endAt=null;t.startedAt=null;
+  }
+  return t;
+}
+function snapshot(){undoStack.push(JSON.stringify({count:state.count,groups:state.groups,round:state.round,timer:timerSnapshot()}));if(undoStack.length>60)undoStack.shift();updateUndoBtn();}
+function logHistory(name,delta,result){state.history.unshift({time:nowTime(),name:name,delta:delta,result:result});if(state.history.length>200)state.history.length=200;}
+function updateUndoBtn(){document.getElementById("btnUndo").disabled=undoStack.length===0;var h=document.getElementById("historyUndo");if(h)h.disabled=undoStack.length===0;}
+
+/* ===== Render board ===== */
+var board=document.getElementById("board");
+function leaderIndex(){
+  var best=-Infinity,idx=-1,tie=false;
+  for(var i=0;i<state.count;i++){var s=state.groups[i].score;if(s>best){best=s;idx=i;tie=false;}else if(s===best){tie=true;}}
+  return tie?-1:idx;
+}
+function render(){
+  board.setAttribute("data-count",String(state.count));
+  var lead=leaderIndex();
+  var html="";
+  for(var i=0;i<state.count;i++){
+    var g=state.groups[i];
+    var ld=lastDelta[i];
+    html+='<section class="card'+(i===lead?" leader":"")+'" data-i="'+i+'" aria-label="'+esc(g.name)+'">';
+    html+='<h2 class="team-name">'+(i===lead?'<span class="crown" title="領先">👑</span>':"")+esc(g.name)+'</h2>';
+    html+='<div class="score-box"><div class="score" id="score-'+i+'">'+esc(fmt(g.score))+'</div></div>';
+    var rd=roundDelta(i);
+    html+='<div class="spacer"><span class="round-change'+(rd>0?" up":rd<0?" down":"")+'">本回合 '+fmtDelta(rd)+'</span>'
+      +'<span class="last-change'+(ld!=null?" show "+(ld>=0?"up":"down"):"")+'">'+(ld!=null?"上次 "+fmtDelta(ld):"")+'</span></div>';
+    html+='<div class="controls"><div class="denom-row">';
+    state.denoms.forEach(function(d){html+='<button type="button" class="denom plus" data-i="'+i+'" data-d="'+d+'" aria-label="'+esc(g.name)+' 加 '+d+' 分">+'+d+'</button>';});
+    html+='</div><div class="denom-row">';
+    state.denoms.forEach(function(d){html+='<button type="button" class="denom minus" data-i="'+i+'" data-d="'+(-d)+'" aria-label="'+esc(g.name)+' 減 '+d+' 分">-'+d+'</button>';});
+    html+='</div><form class="custom-row" data-i="'+i+'">';
+    html+='<input type="text" inputmode="decimal" placeholder="輸入數字(可負數)" aria-label="'+esc(g.name)+' 自訂加減分" autocomplete="off">';
+    html+='<button type="submit" class="submit" aria-label="送出">送<br>出</button>';
+    html+='</form></div></section>';
+  }
+  board.innerHTML=html;
+  Array.prototype.forEach.call(board.querySelectorAll(".denom"),function(btn){
+    btn.addEventListener("click",function(){applyDelta(parseInt(btn.getAttribute("data-i"),10),parseFloat(btn.getAttribute("data-d")));});
+  });
+  Array.prototype.forEach.call(board.querySelectorAll(".custom-row"),function(form){
+    form.addEventListener("submit",function(ev){
+      ev.preventDefault();
+      var input=form.querySelector("input");
+      var v=input.value.trim();
+      var num=Number(v);
+      if(v===""||!isFinite(num)){input.classList.remove("err");void input.offsetWidth;input.classList.add("err");toast("請輸入有效數字（可為負數或小數），例如 15、-5、2.5");input.focus();return;}
+      if(num===0){toast("輸入為 0，分數不變");input.value="";return;}
+      applyDelta(parseInt(form.getAttribute("data-i"),10),num);
+    });
+  });
+}
+function applyDelta(i,delta){
+  snapshot();
+  state.groups[i].score=Math.round((state.groups[i].score+delta)*100)/100;
+  lastDelta[i]=delta;
+  logHistory(state.groups[i].name,delta,state.groups[i].score);
+  save();render();
+  var card=board.querySelector('.card[data-i="'+i+'"]');
+  if(card){
+    var scoreEl=card.querySelector(".score"),box=card.querySelector(".score-box");
+    scoreEl.classList.add("pop");
+    box.classList.add(delta>=0?"flash-up":"flash-down");
+    var f=document.createElement("div");f.className="float-delta "+(delta>=0?"up":"down");f.textContent=fmtDelta(delta);
+    box.appendChild(f);setTimeout(function(){if(f.parentNode)f.parentNode.removeChild(f);},1150);
+  }
+}
+
+/* ===== Header controls ===== */
+var selCount=document.getElementById("selCount");
+for(var c=2;c<=8;c++){var o=document.createElement("option");o.value=String(c);o.textContent="組數："+c+" 組模式";selCount.appendChild(o);}
+selCount.value=String(state.count);
+selCount.addEventListener("change",function(){
+  snapshot();
+  var oldCount=state.count;
+  state.count=parseInt(selCount.value,10);
+  for(var i=oldCount;i<state.count;i++)state.round.startScores[i]=state.groups[i].score;
+  save();render();updateMatchUI();toast("已切換為 "+state.count+" 組模式");
+});
+var selTheme=document.getElementById("selTheme");
+selTheme.value=state.theme;
+function applyThemeMode(){
+  document.documentElement.setAttribute("data-theme",state.theme);
+  document.documentElement.setAttribute("data-mode",state.mode);
+  document.getElementById("btnMode").textContent=state.mode==="dark"?"☀️ 淺色模式":"🌙 深色模式";
+}
+selTheme.addEventListener("change",function(){state.theme=selTheme.value;applyThemeMode();save();toast("主題："+selTheme.options[selTheme.selectedIndex].text);});
+document.getElementById("btnMode").addEventListener("click",function(){state.mode=state.mode==="dark"?"light":"dark";applyThemeMode();save();});
+document.getElementById("btnFullscreen").addEventListener("click",function(){
+  try{
+    if(document.fullscreenElement){document.exitFullscreen();}
+    else{var p=document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(function(){toast("此裝置/瀏覽器不支援全螢幕");});}
+  }catch(e){toast("此裝置/瀏覽器不支援全螢幕");}
+});
+function doUndo(){
+  if(!undoStack.length){toast("沒有可復原的步驟");return;}
+  var prev=JSON.parse(undoStack.pop());
+  state.count=prev.count;state.groups=prev.groups;lastDelta={};
+  if(prev.round)state.round=prev.round;
+  if(prev.timer)state.timer=prev.timer;
+  selCount.value=String(state.count);
+  logHistory("（復原）",0,null);
+  save();render();updateMatchUI();updateTimerUI();updateUndoBtn();renderHistory();toast("已復原上一步");
+}
+document.getElementById("btnUndo").addEventListener("click",doUndo);
+
+/* ===== Modals generic ===== */
+function openOverlay(id){document.getElementById(id).classList.add("open");}
+function closeOverlay(id){document.getElementById(id).classList.remove("open");}
+Array.prototype.forEach.call(document.querySelectorAll(".overlay"),function(ov){
+  ov.addEventListener("click",function(ev){if(ev.target===ov){ov.classList.remove("open");if(ov.id==="overlaySetup"&&setupIsInitial){state.initialized=true;save();}}});
+});
+document.addEventListener("keydown",function(ev){
+  if(ev.key==="Escape"){Array.prototype.forEach.call(document.querySelectorAll(".overlay.open"),function(ov){ov.classList.remove("open");if(ov.id==="overlaySetup"&&setupIsInitial){state.initialized=true;save();}});}
+});
+
+/* ===== Setup / batch ===== */
+var setupIsInitial=false,setupMode="set";
+function openSetup(isInitial){
+  setupIsInitial=isInitial;setupMode="set";
+  document.getElementById("setupTitle").textContent=isInitial?"🏁 競賽初始設定":"🚀 批次設定分數";
+  document.getElementById("setupSub").textContent=isInitial?"請輸入各組的起始分數與名稱":"一次過修改各組名稱與分數";
+  document.getElementById("setupConfirm").textContent=isInitial?"開始競賽":"確認套用";
+  document.getElementById("setupModeToggle").hidden=isInitial;
+  Array.prototype.forEach.call(document.querySelectorAll("#setupModeToggle button"),function(b){b.classList.toggle("on",b.getAttribute("data-mode")==="set");});
+  buildSetupRows();
+  openOverlay("overlaySetup");
+  var first=document.querySelector("#setupRows input.name-input");if(first&&!isInitial)setTimeout(function(){first.focus();first.select();},60);
+}
+function buildSetupRows(){
+  var wrap=document.getElementById("setupRows");var html="";
+  var scoreLabel=setupIsInitial?"初始分數":(setupMode==="set"?"設定分數":"加減分數");
+  for(var i=0;i<state.count;i++){
+    var val=setupMode==="delta"&&!setupIsInitial?0:state.groups[i].score;
+    html+='<div class="setup-row"><div class="field"><label for="setup-name-'+i+'">組別 '+(i+1)+' 名稱</label>'
+      +'<input class="name-input" id="setup-name-'+i+'" type="text" maxlength="20" value="'+esc(state.groups[i].name)+'"></div>'
+      +'<div class="field score-field"><label for="setup-score-'+i+'">'+scoreLabel+'</label>'
+      +'<input class="score-input" id="setup-score-'+i+'" type="text" inputmode="decimal" value="'+esc(fmt(val))+'"></div></div>';
+  }
+  wrap.innerHTML=html;
+}
+Array.prototype.forEach.call(document.querySelectorAll("#setupModeToggle button"),function(b){
+  b.addEventListener("click",function(){
+    setupMode=b.getAttribute("data-mode");
+    Array.prototype.forEach.call(document.querySelectorAll("#setupModeToggle button"),function(x){x.classList.toggle("on",x===b);});
+    buildSetupRows();
+  });
+});
+document.getElementById("btnBatch").addEventListener("click",function(){openSetup(false);});
+document.getElementById("setupCancel").addEventListener("click",function(){
+  closeOverlay("overlaySetup");
+  if(setupIsInitial){state.initialized=true;save();}
+});
+document.getElementById("setupConfirm").addEventListener("click",function(){
+  var names=[],scores=[],ok=true;
+  for(var i=0;i<state.count;i++){
+    var nEl=document.getElementById("setup-name-"+i),sEl=document.getElementById("setup-score-"+i);
+    var name=nEl.value.trim(),num=Number(sEl.value.trim());
+    nEl.classList.toggle("err",name==="");sEl.classList.toggle("err",sEl.value.trim()===""||!isFinite(num));
+    if(name===""||sEl.value.trim()===""||!isFinite(num))ok=false;
+    names.push(name);scores.push(num);
+  }
+  if(!ok){toast("請填妥每組名稱，分數須為有效數字");return;}
+  snapshot();
+  var anySetDiff=false;
+  for(var j=0;j<state.count;j++){
+    var before=state.groups[j].score;
+    state.groups[j].name=names[j];
+    state.groups[j].score=setupMode==="delta"&&!setupIsInitial?Math.round((before+scores[j])*100)/100:Math.round(scores[j]*100)/100;
+    var diff=Math.round((state.groups[j].score-before)*100)/100;
+    if(diff!==0){lastDelta[j]=diff;logHistory(names[j],diff,state.groups[j].score);}
+    /* 「設定為」模式同步調整本回合基準，令本回合得分不被批次改分污染；「加減」模式則計入本回合 */
+    if(!setupIsInitial&&setupMode==="set"&&diff!==0){state.round.startScores[j]=round2((state.round.startScores[j]||0)+diff);anySetDiff=true;}
+  }
+  if(setupIsInitial){
+    state.round=defaultRound();
+    for(var m=0;m<8;m++)state.round.startScores[m]=state.groups[m].score;
+    resetTimerState(false);
+    logHistory("（第 1 回合開始）",0,null);
+  }else if(anySetDiff){
+    logHistory("（批次設定，本回合基準已同步）",0,null);
+  }
+  state.initialized=true;save();render();updateMatchUI();updateTimerUI();closeOverlay("overlaySetup");
+  toast(setupIsInitial?"競賽開始！":"已套用批次設定");
+});
+
+/* ===== Denominations ===== */
+function openDenom(){
+  var wrap=document.getElementById("denomEdit");var html="";
+  state.denoms.forEach(function(d,i){
+    html+='<div class="field"><label for="denom-'+i+'">面額 '+(i+1)+'</label><input id="denom-'+i+'" type="text" inputmode="numeric" value="'+d+'"></div>';
+  });
+  wrap.innerHTML=html;openOverlay("overlayDenom");
+}
+document.getElementById("btnDenom").addEventListener("click",openDenom);
+document.getElementById("denomCancel").addEventListener("click",function(){closeOverlay("overlayDenom");});
+document.getElementById("denomDefault").addEventListener("click",function(){
+  DEFAULT_DENOMS.forEach(function(d,i){var el=document.getElementById("denom-"+i);el.value=String(d);el.classList.remove("err");});
+});
+document.getElementById("denomConfirm").addEventListener("click",function(){
+  var vals=[],ok=true;
+  for(var i=0;i<5;i++){
+    var el=document.getElementById("denom-"+i);var v=Number(el.value.trim());
+    var good=Number.isInteger(v)&&v>0&&v<=9999;
+    el.classList.toggle("err",!good);if(!good)ok=false;vals.push(v);
+  }
+  if(!ok){toast("面額須為 1–9999 的正整數");return;}
+  if(new Set(vals).size!==5){toast("5 個面額不可重複");return;}
+  state.denoms=vals;save();render();closeOverlay("overlayDenom");toast("面額已更新："+vals.join(" / "));
+});
+
+/* ===== Reset ===== */
+document.getElementById("btnReset").addEventListener("click",function(){openOverlay("overlayReset");});
+document.getElementById("resetCancel").addEventListener("click",function(){closeOverlay("overlayReset");});
+function resetRoundsAndTimer(){
+  var total=state.round.total;
+  state.round=defaultRound();state.round.total=total;
+  resetTimerState(false);
+}
+document.getElementById("resetScores").addEventListener("click",function(){
+  snapshot();
+  for(var i=0;i<8;i++)state.groups[i].score=0;
+  resetRoundsAndTimer();
+  lastDelta={};logHistory("（重設分數，回合重置）",0,null);save();render();updateMatchUI();updateTimerUI();closeOverlay("overlayReset");toast("分數已歸零，回到第 1 回合");
+});
+document.getElementById("resetAll").addEventListener("click",function(){
+  snapshot();state.groups=defaultGroups();resetRoundsAndTimer();lastDelta={};
+  logHistory("（還原預設，回合重置）",0,null);save();render();updateMatchUI();updateTimerUI();closeOverlay("overlayReset");toast("已還原預設組名與分數，回到第 1 回合");
+});
+
+/* ===== History & export ===== */
+function renderHistory(){
+  var wrap=document.getElementById("historyList");
+  if(!state.history.length){wrap.innerHTML='<div class="history-empty">暫時未有加減分紀錄</div>';}
+  else{
+    var html="<table><thead><tr><th>時間</th><th>組別</th><th>變化</th><th>結果</th></tr></thead><tbody>";
+    state.history.slice(0,100).forEach(function(h){
+      var d=h.result==null?"—":'<span class="'+(h.delta>=0?"delta-up":"delta-down")+'">'+fmtDelta(h.delta)+"</span>";
+      html+="<tr><td>"+esc(h.time)+"</td><td>"+esc(h.name)+"</td><td>"+d+"</td><td>"+(h.result==null?"—":esc(fmt(h.result)))+"</td></tr>";
+    });
+    wrap.innerHTML=html+"</tbody></table>";
+  }
+  updateUndoBtn();
+}
+document.getElementById("btnHistory").addEventListener("click",function(){renderHistory();openOverlay("overlayHistory");});
+document.getElementById("historyClose").addEventListener("click",function(){closeOverlay("overlayHistory");});
+document.getElementById("historyUndo").addEventListener("click",doUndo);
+function standingsText(){
+  var rows=[];for(var i=0;i<state.count;i++)rows.push(state.groups[i]);
+  var sorted=rows.slice().sort(function(a,b){return b.score-a.score;});
+  var lines=["🏆 計分系統 MASTER 成績"];
+  sorted.forEach(function(g,i){lines.push((i+1)+". "+g.name+"："+fmt(g.score)+" 分");});
+  if(state.round.records.length||!state.round.finished){
+    lines.push("","回合明細：");
+    state.round.records.forEach(function(r){
+      var parts=r.entries.map(function(e){return e.name+" "+fmtDelta(e.score)+"（累計 "+fmt(e.total)+"）";});
+      lines.push("第 "+r.round+" 回合："+parts.join("、")+(r.winners&&r.winners.length?"｜勝方："+r.winners.join("、"):""));
+    });
+    if(!state.round.finished){
+      var cur=[];for(var j=0;j<state.count;j++)cur.push(state.groups[j].name+" "+fmtDelta(roundDelta(j))+"（累計 "+fmt(state.groups[j].score)+"）");
+      lines.push("第 "+state.round.current+" 回合（進行中）："+cur.join("、"));
+    }
+  }
+  return lines.join("\n");
+}
+function copyText(text){
+  function done(){toast("成績已複製，可貼上分享");}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fallback();});}
+  else fallback();
+  function fallback(){var ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done();}catch(e){toast("複製失敗，請手動抄下成績");}document.body.removeChild(ta);}
+}
+function csvCell(v){return '"'+String(v).replace(/"/g,'""')+'"';}
+function downloadCsv(){
+  var lines=["名次,組別,分數"];
+  var rows=[];for(var i=0;i<state.count;i++)rows.push(state.groups[i]);
+  rows.slice().sort(function(a,b){return b.score-a.score;}).forEach(function(g,i){
+    lines.push((i+1)+","+csvCell(g.name)+","+fmt(g.score));
+  });
+  lines.push("","回合,組別,本回合得分,累計總分,勝方");
+  state.round.records.forEach(function(r){
+    r.entries.forEach(function(e){
+      lines.push(r.round+","+csvCell(e.name)+","+fmt(e.score)+","+fmt(e.total)+","+csvCell((r.winners||[]).join("、")));
+    });
+  });
+  if(!state.round.finished){
+    for(var j=0;j<state.count;j++){
+      lines.push(state.round.current+","+csvCell(state.groups[j].name)+","+fmt(roundDelta(j))+","+fmt(state.groups[j].score)+",進行中");
+    }
+  }
+  var blob=new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="計分成績.csv";
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+  toast("CSV 已下載");
+}
+document.getElementById("exportCopy").addEventListener("click",function(){copyText(standingsText());});
+document.getElementById("exportCsv").addEventListener("click",downloadCsv);
+
+/* ===== Timer ===== */
+var audioCtx=null;
+function unlockAudio(){
+  try{
+    if(!audioCtx){
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(AC)audioCtx=new AC();
+    }
+    if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume();
+  }catch(e){}
+}
+function beep(){
+  if(state.timer.muted||!audioCtx)return;
+  try{
+    var t0=audioCtx.currentTime;
+    for(var i=0;i<3;i++){
+      var osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+      osc.type="sine";osc.frequency.value=880;
+      gain.gain.setValueAtTime(0.0001,t0+i*0.28);
+      gain.gain.exponentialRampToValueAtTime(0.35,t0+i*0.28+0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001,t0+i*0.28+0.24);
+      osc.connect(gain);gain.connect(audioCtx.destination);
+      osc.start(t0+i*0.28);osc.stop(t0+i*0.28+0.26);
+    }
+  }catch(e){}
+}
+function timerRemainingMs(){
+  var t=state.timer;
+  if(t.mode!=="countdown")return 0;
+  if(t.running&&t.endAt)return Math.max(0,t.endAt-Date.now());
+  return Math.max(0,t.remainingMs);
+}
+function timerElapsedMs(){
+  var t=state.timer;
+  if(t.mode!=="countup")return 0;
+  if(t.running&&t.startedAt)return t.elapsedMs+Math.max(0,Date.now()-t.startedAt);
+  return t.elapsedMs;
+}
+function formatClock(totalSec){
+  totalSec=Math.max(0,Math.floor(totalSec));
+  var h=Math.floor(totalSec/3600),m=Math.floor((totalSec%3600)/60),s=totalSec%60;
+  function p(x){return (x<10?"0":"")+x;}
+  return h>0?h+":"+p(m)+":"+p(s):p(m)+":"+p(s);
+}
+function timerDisplayText(){
+  var t=state.timer;
+  if(t.mode==="countdown")return formatClock(Math.ceil(timerRemainingMs()/1000));
+  return formatClock(Math.floor(timerElapsedMs()/1000));
+}
+function updateTimerUI(){
+  var t=state.timer,text=timerDisplayText();
+  var disp=document.getElementById("timerDisplay");
+  disp.textContent=text;
+  document.getElementById("summaryTimer").textContent=text;
+  var warn=t.mode==="countdown"&&!t.finished&&timerRemainingMs()>0&&timerRemainingMs()<=10000;
+  disp.classList.toggle("warn",warn);
+  disp.classList.toggle("done",!!t.finished);
+  document.getElementById("timeUp").classList.toggle("show",!!t.finished);
+  document.getElementById("btnTimerToggle").textContent=t.running?"⏸ 暫停":(t.finished?"▶ 重新開始":"▶ 開始");
+  document.getElementById("summaryStatus").textContent=(t.mode==="countdown"?"倒數":"正計時")+" · "+(t.finished?"時間到":t.running?"運行中":"已暫停");
+  document.getElementById("modeCountdown").classList.toggle("on",t.mode==="countdown");
+  document.getElementById("modeCountup").classList.toggle("on",t.mode==="countup");
+  document.getElementById("presetGroup").style.display=t.mode==="countdown"?"":"none";
+  Array.prototype.forEach.call(document.querySelectorAll(".preset-btn"),function(b){
+    b.classList.toggle("on",parseInt(b.getAttribute("data-sec"),10)===t.durationSec);
+  });
+  var mute=document.getElementById("btnMute");
+  mute.textContent=t.muted?"🔇 靜音":"🔊 開聲";
+  mute.setAttribute("aria-pressed",t.muted?"true":"false");
+}
+function startTimer(){
+  var t=state.timer;
+  if(t.mode==="countdown"){
+    if(t.finished||timerRemainingMs()<=0){t.remainingMs=t.durationSec*1000;}
+    t.finished=false;
+    t.endAt=Date.now()+t.remainingMs;
+  }else{
+    t.finished=false;
+    t.startedAt=Date.now();
+  }
+  t.running=true;
+}
+function pauseTimer(){
+  var t=state.timer;
+  if(t.mode==="countdown")t.remainingMs=timerRemainingMs();
+  else t.elapsedMs=timerElapsedMs();
+  t.running=false;t.endAt=null;t.startedAt=null;
+}
+function resetTimerState(autoStart){
+  var t=state.timer;
+  t.running=false;t.endAt=null;t.startedAt=null;t.finished=false;
+  t.remainingMs=t.durationSec*1000;t.elapsedMs=0;
+  if(autoStart)startTimer();
+}
+function finishTimer(){
+  var t=state.timer;
+  if(t.finished)return;
+  t.running=false;t.endAt=null;t.remainingMs=0;t.finished=true;
+  logHistory("（計時到）",0,null);
+  save();updateTimerUI();
+  toast("⏰ 時間到！");
+  beep();
+  try{if(navigator.vibrate)navigator.vibrate([200,100,200,100,400]);}catch(e){}
+  if(t.autoNextRound){
+    setTimeout(function(){if(state.timer.finished&&!state.round.finished)endRound(true);},900);
+  }
+}
+function tickTimer(){
+  var t=state.timer;
+  if(t.running&&t.mode==="countdown"&&timerRemainingMs()<=0){finishTimer();return;}
+  if(t.running)updateTimerUI();
+}
+document.getElementById("btnTimerToggle").addEventListener("click",function(){
+  unlockAudio();
+  if(state.timer.running)pauseTimer();else startTimer();
+  save();updateTimerUI();
+});
+document.getElementById("btnTimerReset").addEventListener("click",function(){
+  unlockAudio();resetTimerState(false);save();updateTimerUI();toast("計時器已重設");
+});
+function adjustTimer(deltaSec){
+  unlockAudio();
+  var t=state.timer;
+  if(t.mode==="countdown"){
+    var rem=Math.min(36000000,Math.max(0,timerRemainingMs()+deltaSec*1000));
+    t.remainingMs=rem;
+    if(rem>0)t.finished=false;
+    if(t.running){
+      if(rem<=0){finishTimer();return;}
+      t.endAt=Date.now()+rem;
+    }
+  }else{
+    t.elapsedMs=Math.max(0,timerElapsedMs()+deltaSec*1000);
+    if(t.running)t.startedAt=Date.now();
+  }
+  save();updateTimerUI();
+}
+document.getElementById("btnTimerPlus").addEventListener("click",function(){adjustTimer(10);});
+document.getElementById("btnTimerMinus").addEventListener("click",function(){adjustTimer(-10);});
+function setTimerMode(mode){
+  if(state.timer.mode===mode)return;
+  state.timer.mode=mode;
+  resetTimerState(false);
+  save();updateTimerUI();
+  toast(mode==="countdown"?"倒數模式":"正計時模式");
+}
+document.getElementById("modeCountdown").addEventListener("click",function(){unlockAudio();setTimerMode("countdown");});
+document.getElementById("modeCountup").addEventListener("click",function(){unlockAudio();setTimerMode("countup");});
+Array.prototype.forEach.call(document.querySelectorAll(".preset-btn"),function(b){
+  b.addEventListener("click",function(){
+    unlockAudio();
+    state.timer.durationSec=parseInt(b.getAttribute("data-sec"),10);
+    resetTimerState(false);save();updateTimerUI();
+  });
+});
+document.getElementById("customTimeForm").addEventListener("submit",function(ev){
+  ev.preventDefault();unlockAudio();
+  var input=document.getElementById("customTimeInput");
+  var v=input.value.trim(),sec=null,m=v.match(/^(\d+):([0-5]?\d)$/);
+  if(m)sec=parseInt(m[1],10)*60+parseInt(m[2],10);
+  else if(/^\d+$/.test(v))sec=parseInt(v,10);
+  if(sec==null||sec<1||sec>36000){
+    input.classList.remove("err");void input.offsetWidth;input.classList.add("err");
+    toast("請輸入 分:秒（例如 2:30），最少 1 秒");input.focus();return;
+  }
+  input.classList.remove("err");
+  state.timer.durationSec=sec;
+  resetTimerState(false);save();updateTimerUI();
+  toast("倒數時間已設定為 "+formatClock(sec));
+});
+document.getElementById("btnMute").addEventListener("click",function(){
+  state.timer.muted=!state.timer.muted;
+  if(!state.timer.muted)unlockAudio();
+  save();updateTimerUI();
+  toast(state.timer.muted?"提示音已靜音":"提示音已開啟");
+});
+function setCollapsed(collapsed){
+  state.timer.collapsed=collapsed;save();updateMatchUI();updateTimerUI();
+}
+document.getElementById("btnCollapse").addEventListener("click",function(){setCollapsed(true);});
+document.getElementById("btnExpand").addEventListener("click",function(){setCollapsed(false);});
+document.getElementById("tglAutoNext").addEventListener("click",function(){
+  state.timer.autoNextRound=!state.timer.autoNextRound;save();updateMatchUI();
+  toast(state.timer.autoNextRound?"計時完會自動進入下一回合":"已關閉自動下一回合");
+});
+document.getElementById("tglAutoStart").addEventListener("click",function(){
+  state.timer.autoStartNext=!state.timer.autoStartNext;save();updateMatchUI();
+  toast(state.timer.autoStartNext?"下一回合會自動開始計時":"已關閉自動開始計時");
+});
+document.addEventListener("visibilitychange",function(){if(!document.hidden)tickTimer();});
+
+/* ===== Rounds ===== */
+function updateMatchUI(){
+  var r=state.round,t=state.timer;
+  var label="第 "+r.current+" 回合"+(r.total>0?" / 共 "+r.total+" 回合":"");
+  document.getElementById("roundLabel").textContent=label;
+  document.getElementById("summaryRound").textContent=label;
+  var badge=document.getElementById("lastRoundBadge");
+  if(r.finished){badge.hidden=false;badge.textContent="競賽已完成";}
+  else if(r.total>0&&r.current>=r.total){badge.hidden=false;badge.textContent="最後回合";}
+  else badge.hidden=true;
+  var endBtn=document.getElementById("btnEndRound");
+  endBtn.disabled=!!r.finished;
+  endBtn.textContent=(r.total>0&&r.current>=r.total&&!r.finished)?"🏁 結束最後回合":"🏁 結束本回合";
+  document.getElementById("selTotalRounds").value=String(r.total);
+  document.getElementById("tglAutoNext").setAttribute("aria-pressed",t.autoNextRound?"true":"false");
+  document.getElementById("tglAutoStart").setAttribute("aria-pressed",t.autoStartNext?"true":"false");
+  document.getElementById("matchBar").classList.toggle("collapsed",!!t.collapsed);
+}
+var selTotalRounds=document.getElementById("selTotalRounds");
+(function(){
+  var o0=document.createElement("option");o0.value="0";o0.textContent="不限";selTotalRounds.appendChild(o0);
+  for(var i=1;i<=20;i++){var o=document.createElement("option");o.value=String(i);o.textContent=i+" 回合";selTotalRounds.appendChild(o);}
+})();
+selTotalRounds.addEventListener("change",function(){
+  var v=parseInt(selTotalRounds.value,10);
+  if(v>0&&v<state.round.current){
+    toast("總回合不可少於目前第 "+state.round.current+" 回合");
+    selTotalRounds.value=String(state.round.total);return;
+  }
+  state.round.total=v;save();updateMatchUI();
+  toast(v>0?"總回合數："+v:"總回合數：不限");
+});
+function roundWinners(entries){
+  var best=-Infinity;
+  entries.forEach(function(e){if(e.score>best)best=e.score;});
+  return entries.filter(function(e){return e.score===best;}).map(function(e){return e.name;});
+}
+function currentEntries(){
+  var entries=[];
+  for(var i=0;i<state.count;i++)entries.push({index:i,name:state.groups[i].name,score:roundDelta(i),total:state.groups[i].score});
+  return entries;
+}
+function openEndRound(){
+  if(state.round.finished){toast("競賽已完成，可開始新競賽");return;}
+  var entries=currentEntries(),winners=roundWinners(entries);
+  document.getElementById("endRoundTitle").textContent="🏁 第 "+state.round.current+" 回合結算";
+  document.getElementById("endRoundSub").textContent="本回合勝方："+winners.join("、")+(winners.length>1?"（並列）":"");
+  var html="<table><thead><tr><th>組別</th><th>本回合得分</th><th>累計總分</th></tr></thead><tbody>";
+  entries.forEach(function(e){
+    html+="<tr><td>"+esc(e.name)+'</td><td><span class="'+(e.score>0?"delta-up":e.score<0?"delta-down":"")+'">'+fmtDelta(e.score)+"</span></td><td>"+fmt(e.total)+"</td></tr>";
+  });
+  document.getElementById("endRoundList").innerHTML=html+"</tbody></table>";
+  var isLast=state.round.total>0&&state.round.current>=state.round.total;
+  document.getElementById("endRoundConfirm").textContent=isLast?"結算並查看最終排名":"結束並進入第 "+(state.round.current+1)+" 回合";
+  openOverlay("overlayEndRound");
+}
+function endRound(auto){
+  if(state.round.finished)return;
+  snapshot();
+  var entries=currentEntries();
+  state.round.records.push({round:state.round.current,time:nowTime(),entries:entries,winners:roundWinners(entries)});
+  logHistory("（第 "+state.round.current+" 回合結束）",0,null);
+  for(var i=0;i<8;i++)state.round.startScores[i]=state.groups[i].score;
+  lastDelta={};
+  var isLast=state.round.total>0&&state.round.current>=state.round.total;
+  closeOverlay("overlayEndRound");
+  if(isLast){
+    state.round.finished=true;
+    resetTimerState(false);
+    logHistory("（競賽結束）",0,null);
+    save();render();updateMatchUI();updateTimerUI();
+    openFinal();
+  }else{
+    state.round.current++;
+    logHistory("（第 "+state.round.current+" 回合開始）",0,null);
+    resetTimerState(state.timer.autoStartNext);
+    save();render();updateMatchUI();updateTimerUI();
+    toast((auto?"時間到，已自動進入":"已進入")+"第 "+state.round.current+" 回合"+(state.round.total>0&&state.round.current>=state.round.total?"（最後回合）":""));
+  }
+}
+document.getElementById("btnEndRound").addEventListener("click",openEndRound);
+document.getElementById("endRoundCancel").addEventListener("click",function(){closeOverlay("overlayEndRound");});
+document.getElementById("endRoundConfirm").addEventListener("click",function(){endRound(false);});
+function columnName(idx){
+  if(idx<state.count)return state.groups[idx].name;
+  for(var i=state.round.records.length-1;i>=0;i--){
+    var entries=state.round.records[i].entries;
+    for(var j=0;j<entries.length;j++)if(entries[j].index===idx)return entries[j].name;
+  }
+  return "第"+CN[idx]+"組";
+}
+function buildRoundTableHTML(){
+  var maxIdx=state.count-1;
+  state.round.records.forEach(function(r){r.entries.forEach(function(e){if(e.index>maxIdx)maxIdx=e.index;});});
+  var cols=[];for(var c=0;c<=maxIdx;c++)cols.push(c);
+  var html='<table class="round-table"><thead><tr><th>回合</th>';
+  cols.forEach(function(c){html+="<th>"+esc(columnName(c))+"</th>";});
+  html+="<th>勝方</th></tr></thead><tbody>";
+  if(!state.round.records.length&&state.round.finished){
+    html+='<tr><td colspan="'+(cols.length+2)+'"><div class="history-empty">暫時未有已完成回合</div></td></tr>';
+  }
+  state.round.records.forEach(function(r){
+    html+='<tr><td data-label="回合">第 '+r.round+" 回合</td>";
+    cols.forEach(function(c){
+      var e=null;
+      r.entries.forEach(function(x){if(x.index===c)e=x;});
+      html+='<td data-label="'+esc(columnName(c))+'">'+(e?'<span class="'+(e.score>0?"delta-up":e.score<0?"delta-down":"")+'">'+fmtDelta(e.score)+'</span><span class="cum">累計 '+fmt(e.total)+"</span>":"—")+"</td>";
+    });
+    html+='<td class="winner-cell" data-label="勝方">'+esc((r.winners||[]).join("、")||"—")+"</td></tr>";
+  });
+  if(!state.round.finished){
+    var cur=currentEntries(),leaders=roundWinners(cur);
+    html+='<tr class="provisional"><td data-label="回合">第 '+state.round.current+" 回合（進行中）</td>";
+    cols.forEach(function(c){
+      var e=null;cur.forEach(function(x){if(x.index===c)e=x;});
+      html+='<td data-label="'+esc(columnName(c))+'">'+(e?fmtDelta(e.score)+'<span class="cum">累計 '+fmt(e.total)+"</span>":"—")+"</td>";
+    });
+    html+='<td data-label="目前領先">'+esc(leaders.join("、"))+"</td></tr>";
+  }
+  html+="</tbody><tfoot><tr><td data-label=\"總計\">已完成回合總計</td>";
+  cols.forEach(function(c){
+    var sum=0,seen=false;
+    state.round.records.forEach(function(r){r.entries.forEach(function(e){if(e.index===c){sum=round2(sum+e.score);seen=true;}});});
+    html+='<td data-label="'+esc(columnName(c))+' 總計">'+(seen?fmtDelta(sum):"—")+"</td>";
+  });
+  html+='<td data-label="勝方">—</td></tr><tr><td data-label="總分">現時累計總分</td>';
+  cols.forEach(function(c){
+    html+='<td data-label="'+esc(columnName(c))+' 總分">'+(c<state.count?fmt(state.groups[c].score):"—")+"</td>";
+  });
+  html+='<td data-label="勝方">—</td></tr></tfoot></table>';
+  return html;
+}
+document.getElementById("btnRoundRecords").addEventListener("click",function(){
+  document.getElementById("roundRecordsWrap").innerHTML=buildRoundTableHTML();
+  openOverlay("overlayRounds");
+});
+document.getElementById("roundsClose").addEventListener("click",function(){closeOverlay("overlayRounds");});
+document.getElementById("roundsCopy").addEventListener("click",function(){copyText(standingsText());});
+document.getElementById("roundsCsv").addEventListener("click",downloadCsv);
+function openFinal(){
+  var idx=[];for(var i=0;i<state.count;i++)idx.push(i);
+  idx.sort(function(a,b){return state.groups[b].score-state.groups[a].score;});
+  var medals=["🥇","🥈","🥉"],html="",champions=[],rank=0,prevScore=null;
+  idx.forEach(function(gi,pos){
+    if(prevScore===null||state.groups[gi].score!==prevScore){rank=pos+1;prevScore=state.groups[gi].score;}
+    if(rank===1)champions.push(state.groups[gi].name);
+    html+='<div class="rank-row'+(rank===1?" champion":"")+'"><div class="rank-medal">'+(medals[rank-1]||("第 "+rank))+'</div>'
+      +'<div class="rank-name">'+(rank===1?"👑 ":"")+esc(state.groups[gi].name)+'</div>'
+      +'<div class="rank-score">'+fmt(state.groups[gi].score)+" 分</div></div>";
+  });
+  document.getElementById("rankList").innerHTML=html;
+  document.getElementById("finalSub").textContent=champions.length>1?"並列冠軍："+champions.join("、"):"冠軍："+champions[0];
+  document.getElementById("finalRoundsWrap").innerHTML=buildRoundTableHTML();
+  openOverlay("overlayFinal");
+}
+document.getElementById("btnFinish").addEventListener("click",openFinal);
+document.getElementById("finalClose").addEventListener("click",function(){closeOverlay("overlayFinal");});
+document.getElementById("finalCopy").addEventListener("click",function(){copyText(standingsText());});
+document.getElementById("finalCsv").addEventListener("click",downloadCsv);
+document.getElementById("btnNewGame").addEventListener("click",function(){openOverlay("overlayNewGame");});
+document.getElementById("newGameCancel").addEventListener("click",function(){closeOverlay("overlayNewGame");});
+document.getElementById("newGameConfirm").addEventListener("click",function(){
+  snapshot();
+  for(var i=0;i<8;i++)state.groups[i].score=0;
+  resetRoundsAndTimer();
+  lastDelta={};
+  logHistory("（開始新競賽）",0,null);
+  logHistory("（第 1 回合開始）",0,null);
+  save();render();updateMatchUI();updateTimerUI();
+  closeOverlay("overlayNewGame");closeOverlay("overlayFinal");
+  toast("新競賽開始：第 1 回合");
+});
+
+/* ===== Init ===== */
+if(state.timer.running&&state.timer.mode==="countdown"&&timerRemainingMs()<=0){
+  state.timer.running=false;state.timer.endAt=null;state.timer.remainingMs=0;state.timer.finished=true;
+  logHistory("（計時到）",0,null);save();
+}
+applyThemeMode();render();updateMatchUI();updateTimerUI();updateUndoBtn();
+setInterval(tickTimer,200);
+if(firstOpen){openSetup(true);}
+})();
+</script>
+</body>
+</html>
