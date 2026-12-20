@@ -221,6 +221,46 @@ html[data-mode="light"] .ctl-btn.end-round{color:#b45309}
   .round-table td::before{content:attr(data-label);color:var(--muted);font-weight:600;font-size:13px;text-align:left;flex:none}
   .round-table td .cum{display:inline;margin-left:6px}
 }
+/* ===== 總分榜列 / 回合進度 / 卡上三數 ===== */
+.standings-strip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card);border:1px solid var(--border-soft);border-radius:14px;padding:10px 14px;margin-bottom:20px;box-shadow:var(--shadow)}
+.standings-title{font-weight:800;color:var(--gold);font-size:16px;white-space:nowrap}
+.stand-chip{display:inline-flex;align-items:baseline;gap:7px;background:var(--card2);border:1px solid var(--border-soft);border-radius:999px;padding:6px 14px;font-size:15px;white-space:nowrap}
+.stand-chip.leader{border-color:var(--leader)}
+.stand-chip .rank{color:var(--muted);font-weight:700;font-size:13px}
+.stand-chip .nm{font-weight:800;color:var(--gold)}
+.stand-chip .tot{font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}
+.stand-chip .cur{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.standings-strip .spacer-x{flex:1}
+.score-label{position:absolute;top:10px;left:16px;font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.08em}
+.breakdown{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.bd-box{background:var(--card2);border:1px solid var(--border-soft);border-radius:12px;padding:10px 12px;text-align:center;min-width:0}
+.bd-label{font-size:13px;color:var(--muted);font-weight:700;line-height:1.35}
+.bd-value{font-size:clamp(24px,2.6vw,34px);font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.bd-value.up{color:var(--plus-text)}.bd-value.down{color:var(--minus-text)}
+.bd-sub{font-size:12px;color:var(--muted);line-height:1.3}
+.spacer{flex-direction:column}
+.round-progress{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.progress-dots{display:inline-flex;gap:5px;flex-wrap:wrap;align-items:center}
+.progress-dots .dot{width:11px;height:11px;border-radius:50%;border:2px solid var(--btn-border);background:transparent}
+.progress-dots .dot.done{background:var(--accent);border-color:var(--accent)}
+.progress-dots .dot.current{border-color:var(--accent);background:rgba(245,158,11,.35);box-shadow:0 0 0 3px rgba(245,158,11,.25)}
+.progress-text{color:var(--muted);font-size:14px;font-weight:600;white-space:nowrap}
+.quick-rounds{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center}
+.quick-rounds .ctl-btn{padding:8px 13px;min-height:40px}
+.quick-rounds .ctl-btn.on{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.setup-rounds{background:var(--card2);border:1px solid var(--border-soft);border-radius:14px;padding:14px 18px;margin-bottom:14px}
+.setup-rounds .sr-label{font-size:14px;font-weight:800;color:var(--gold);margin-bottom:9px}
+.setup-rounds .sr-note{font-size:13px;color:var(--muted);margin-top:8px}
+.edit-cell{background:none;border:1px dashed var(--btn-border);border-radius:8px;color:inherit;font:inherit;font-weight:800;padding:3px 10px;min-height:34px;font-variant-numeric:tabular-nums}
+.edit-cell:hover{border-color:var(--accent);color:var(--gold)}
+.edit-cell .pen{font-size:12px;color:var(--muted);margin-left:5px}
+.round-table{min-width:600px}
+.round-table td.best{background:rgba(245,158,11,.10)}
+.round-table tr.start-row td{color:var(--muted)}
+.history-list{overflow-x:auto}
+@media(max-width:640px){.round-table{min-width:0}.standings-strip{margin-bottom:16px}.bd-value{font-size:26px}}
+.edit-input{width:100%;background:var(--input-bg);border:1px solid var(--btn-border);border-radius:12px;color:var(--text);text-align:center;font-size:30px;font-weight:800;padding:13px 8px;min-height:58px}
+.edit-input.err{border-color:#f43f5e;animation:shake .35s ease}
 .toast{position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%) translateY(20px);background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:12px;padding:12px 22px;font-size:15px;font-weight:600;z-index:80;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:92vw;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.45)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
@@ -288,12 +328,22 @@ html[data-mode="light"] .ctl-btn.end-round{color:#b45309}
       <div class="match-group" aria-label="回合控制">
         <span class="round-label" id="roundLabel">第 1 回合</span>
         <span class="last-round-badge" id="lastRoundBadge" hidden>最後回合</span>
-        <label class="total-label">總回合
-          <select class="tool" id="selTotalRounds" aria-label="總回合數"></select>
+        <span class="total-label">總回合</span>
+        <span class="quick-rounds" id="quickRounds" role="group" aria-label="總回合數快捷選擇">
+          <button type="button" class="ctl-btn" data-total="3">3 回合</button>
+          <button type="button" class="ctl-btn" data-total="5">5 回合</button>
+          <button type="button" class="ctl-btn" data-total="10">10 回合</button>
+        </span>
+        <label class="total-label">自訂
+          <select class="tool" id="selTotalRounds" aria-label="自訂總回合數"></select>
         </label>
         <button type="button" class="ctl-btn end-round" id="btnEndRound">🏁 結束本回合</button>
-        <button type="button" class="ctl-btn" id="btnRoundRecords">📋 回合紀錄</button>
+        <button type="button" class="ctl-btn" id="btnRoundRecords">📋 回合總覽</button>
         <button type="button" class="ctl-btn finish" id="btnFinish">🏆 結束競賽</button>
+      </div>
+      <div class="match-group round-progress" aria-label="回合進度">
+        <span class="progress-dots" id="progressDots" aria-hidden="true"></span>
+        <span class="progress-text" id="progressText"></span>
       </div>
       <div class="match-group" aria-label="自動選項">
         <button type="button" class="toggle-btn" id="tglAutoNext" aria-pressed="false">計時完自動下一回合</button>
@@ -301,6 +351,12 @@ html[data-mode="light"] .ctl-btn.end-round{color:#b45309}
         <button type="button" class="tool collapse-btn" id="btnCollapse">收合 ▴</button>
       </div>
     </div>
+  </section>
+  <section class="standings-strip" aria-label="總分榜">
+    <span class="standings-title">🏆 總分榜</span>
+    <span id="standingsChips" style="display:contents"></span>
+    <span class="spacer-x"></span>
+    <button type="button" class="ctl-btn" id="btnStandingsRounds">📋 回合總覽</button>
   </section>
   <div class="board" id="board" data-count="3"></div>
 </main>
@@ -313,6 +369,18 @@ html[data-mode="light"] .ctl-btn.end-round{color:#b45309}
     <div class="mode-toggle" id="setupModeToggle" hidden>
       <button type="button" data-mode="set" class="on">設定為</button>
       <button type="button" data-mode="delta">加減</button>
+    </div>
+    <div class="setup-rounds" id="setupRounds">
+      <div class="sr-label">🔁 總回合數</div>
+      <span class="quick-rounds" id="setupQuickRounds" role="group" aria-label="總回合數快捷選擇">
+        <button type="button" class="ctl-btn" data-total="3">3 回合</button>
+        <button type="button" class="ctl-btn" data-total="5">5 回合</button>
+        <button type="button" class="ctl-btn" data-total="10">10 回合</button>
+      </span>
+      <label class="total-label" style="margin-left:8px">自訂
+        <select class="tool" id="setupTotalRounds" aria-label="自訂總回合數"></select>
+      </label>
+      <div class="sr-note" id="setupRoundsNote">每回合分開計分，最後自動加總排名；起始分會獨立列出。</div>
     </div>
     <div class="setup-rows" id="setupRows"></div>
     <div class="modal-actions">
@@ -342,7 +410,7 @@ html[data-mode="light"] .ctl-btn.end-round{color:#b45309}
     <h2 id="resetTitle">⚠️ 重設</h2>
     <p class="sub">請選擇重設方式（可用「復原」回復）</p>
     <div class="reset-opts">
-      <button type="button" id="resetScores">只將分數歸零<small>同時重置至第 1 回合、清除回合紀錄並重設計時器；保留組名、組數、面額與主題</small></button>
+      <button type="button" id="resetScores">只將分數歸零<small>同時重置至第 1 回合、清除回合總覽紀錄並重設計時器；保留組名、組數、面額與主題</small></button>
       <button type="button" id="resetAll" class="danger">分數連組名一齊還原預設<small>組名回復「第一組、第二組…」，分數歸零，回合與計時器一併重置</small></button>
     </div>
     <div class="modal-actions">
@@ -374,7 +442,7 @@ html[data-mode="light"] .ctl-btn.end-round{color:#b45309}
     <h2 id="endRoundTitle">🏁 第 1 回合結算</h2>
     <p class="sub" id="endRoundSub">本回合得分與累計總分</p>
     <div class="history-list" id="endRoundList"></div>
-    <p class="modal-note">確認後會存入回合紀錄；如按錯，可用「復原」撤銷今次結算。</p>
+    <p class="modal-note" id="endRoundNote">確認後會存入回合總覽；如按錯，可用「復原」撤銷今次結算。</p>
     <div class="modal-actions">
       <button type="button" class="btn-cancel" id="endRoundCancel">取消</button>
       <button type="button" class="btn-primary" id="endRoundConfirm">結束並進入下一回合</button>
@@ -385,8 +453,8 @@ html[data-mode="light"] .ctl-btn.end-round{color:#b45309}
 <!-- 回合紀錄 -->
 <div class="overlay" id="overlayRounds" role="dialog" aria-modal="true" aria-labelledby="roundsTitle">
   <div class="modal wide">
-    <h2 id="roundsTitle">📋 回合紀錄</h2>
-    <p class="sub">每回合各組得分（括號為累計總分）與勝方</p>
+    <h2 id="roundsTitle">📋 回合總覽</h2>
+    <p class="sub">每回合各組總得分；總分 = 起始分 + 各回合得分（連進行中回合）。點按已完成回合的分數可修改，總分即時重算。</p>
     <div class="history-list" id="roundRecordsWrap"></div>
     <div class="history-tools">
       <button type="button" id="roundsCopy">📋 複製成績</button>
@@ -421,10 +489,24 @@ html[data-mode="light"] .ctl-btn.end-round{color:#b45309}
 <div class="overlay" id="overlayNewGame" role="dialog" aria-modal="true" aria-labelledby="newGameTitle">
   <div class="modal">
     <h2 id="newGameTitle">🔄 開始新競賽</h2>
-    <p class="sub">分數歸零、清除回合紀錄、回到第 1 回合並重設計時器；組名、組數、面額與主題保留。（可用「復原」回復）</p>
+    <p class="sub">分數歸零、清除回合總覽紀錄、回到第 1 回合並重設計時器；組名、組數、面額與主題保留。（可用「復原」回復）</p>
     <div class="modal-actions">
       <button type="button" class="btn-cancel" id="newGameCancel">取消</button>
       <button type="button" class="btn-primary" id="newGameConfirm">開始新競賽</button>
+    </div>
+  </div>
+</div>
+
+<!-- 修改已完成回合分數 -->
+<div class="overlay" id="overlayEditRound" role="dialog" aria-modal="true" aria-labelledby="editRoundTitle" style="z-index:60">
+  <div class="modal" style="max-width:440px">
+    <h2 id="editRoundTitle">✏️ 修改回合分數</h2>
+    <p class="sub" id="editRoundSub"></p>
+    <input class="edit-input" id="editRoundInput" type="text" inputmode="decimal" aria-label="該回合得分" autocomplete="off">
+    <p class="modal-note">改完總分、排名同卡上小計即時重算；可用「復原」撤銷。</p>
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" id="editRoundCancel">取消</button>
+      <button type="button" class="btn-primary" id="editRoundConfirm">儲存修改</button>
     </div>
   </div>
 </div>
@@ -438,7 +520,7 @@ var CN=["一","二","三","四","五","六","七","八"];
 var DEFAULT_DENOMS=[1,3,5,10,20,50];
 var KEY="ji-fen-xi-tong-master-v1";
 function defaultGroups(){var g=[];for(var i=0;i<8;i++)g.push({name:"第"+CN[i]+"組",score:0});return g;}
-function defaultRound(){return{current:1,total:0,records:[],startScores:[0,0,0,0,0,0,0,0],finished:false};}
+function defaultRound(){return{current:1,total:0,records:[],startScores:[0,0,0,0,0,0,0,0],initialScores:[0,0,0,0,0,0,0,0],finished:false};}
 function defaultTimer(){return{mode:"countdown",durationSec:300,remainingMs:300000,elapsedMs:0,running:false,endAt:null,startedAt:null,finished:false,muted:false,autoNextRound:false,autoStartNext:false,collapsed:false};}
 var state={count:3,groups:defaultGroups(),denoms:DEFAULT_DENOMS.slice(),theme:"minimal",mode:"dark",history:[],initialized:false,round:defaultRound(),timer:defaultTimer()};
 var undoStack=[];
@@ -467,6 +549,12 @@ try{
         state.round.finished=!!sr.finished;
       }else{
         for(var k3=0;k3<8;k3++)state.round.startScores[k3]=state.groups[k3].score;
+      }
+      /* 起始分推導：起始分 = 本回合基準 - 已完成回合得分總和，保證 總分 = 起始分 + 各回合 + 本回合 */
+      for(var q=0;q<8;q++){
+        var doneSum=0;
+        state.round.records.forEach(function(r){r.entries.forEach(function(e){if(e.index===q)doneSum=Math.round((doneSum+(parseFloat(e.score)||0))*100)/100;});});
+        state.round.initialScores[q]=Math.round(((state.round.startScores[q]||0)-doneSum)*100)/100;
       }
       if(saved.timer&&typeof saved.timer==="object"){
         var st=saved.timer,dt=defaultTimer();
@@ -498,6 +586,10 @@ function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.c
 function nowTime(){var d=new Date();function p(x){return (x<10?"0":"")+x;}return p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());}
 function round2(n){return Math.round(n*100)/100;}
 function roundDelta(i){return round2(state.groups[i].score-(state.round.startScores[i]||0));}
+function completedSum(i){var sum=0;state.round.records.forEach(function(r){r.entries.forEach(function(e){if(e.index===i)sum=round2(sum+e.score);});});return sum;}
+function initialScore(i){return round2(state.round.initialScores[i]||0);}
+/* 已完成回合小計（含起始分）：總分 = 已完成回合小計 + 本回合得分 */
+function completedSubtotal(i){return round2(initialScore(i)+completedSum(i));}
 function timerSnapshot(){
   var t=JSON.parse(JSON.stringify(state.timer));
   if(t.running){
@@ -527,9 +619,15 @@ function render(){
     var ld=lastDelta[i];
     html+='<section class="card'+(i===lead?" leader":"")+'" data-i="'+i+'" aria-label="'+esc(g.name)+'">';
     html+='<h2 class="team-name">'+(i===lead?'<span class="crown" title="領先">👑</span>':"")+esc(g.name)+'</h2>';
-    html+='<div class="score-box"><div class="score" id="score-'+i+'">'+esc(fmt(g.score))+'</div></div>';
-    var rd=roundDelta(i);
-    html+='<div class="spacer"><span class="round-change'+(rd>0?" up":rd<0?" down":"")+'">本回合 '+fmtDelta(rd)+'</span>'
+    html+='<div class="score-box"><span class="score-label">總分</span><div class="score" id="score-'+i+'">'+esc(fmt(g.score))+'</div></div>';
+    var rd=roundDelta(i),sub=completedSubtotal(i),ini=initialScore(i);
+    html+='<div class="spacer"><div class="breakdown">'
+      +'<div class="bd-box"><div class="bd-label">'+(state.round.finished?"競賽已完成":"本回合得分（第 "+state.round.current+" 回合）")+'</div>'
+      +'<div class="bd-value'+(rd>0?" up":rd<0?" down":"")+'">'+fmtDelta(rd)+'</div></div>'
+      +'<div class="bd-box"><div class="bd-label">已完成回合小計</div>'
+      +'<div class="bd-value">'+fmt(sub)+'</div>'
+      +(ini!==0?'<div class="bd-sub">含起始分 '+fmt(ini)+'</div>':"")
+      +'</div></div>'
       +'<span class="last-change'+(ld!=null?" show "+(ld>=0?"up":"down"):"")+'">'+(ld!=null?"上次 "+fmtDelta(ld):"")+'</span></div>';
     html+='<div class="controls"><div class="denom-row">';
     state.denoms.forEach(function(d){html+='<button type="button" class="denom plus" data-i="'+i+'" data-d="'+d+'" aria-label="'+esc(g.name)+' 加 '+d+' 分">+'+d+'</button>';});
@@ -555,6 +653,22 @@ function render(){
       applyDelta(parseInt(form.getAttribute("data-i"),10),num);
     });
   });
+  renderStandings();
+}
+function renderStandings(){
+  var wrap=document.getElementById("standingsChips");
+  if(!wrap)return;
+  var idx=[];for(var i=0;i<state.count;i++)idx.push(i);
+  idx.sort(function(a,b){return state.groups[b].score-state.groups[a].score;});
+  var lead=leaderIndex(),html="",rank=0,prev=null;
+  idx.forEach(function(gi,pos){
+    if(prev===null||state.groups[gi].score!==prev){rank=pos+1;prev=state.groups[gi].score;}
+    html+='<span class="stand-chip'+(gi===lead?" leader":"")+'"><span class="rank">第 '+rank+'</span>'
+      +'<span class="nm">'+(gi===lead?"👑 ":"")+esc(state.groups[gi].name)+'</span>'
+      +'<span class="tot">'+fmt(state.groups[gi].score)+' 分</span>'
+      +(state.round.finished?"":'<span class="cur">本回合 '+fmtDelta(roundDelta(gi))+'</span>')+'</span>';
+  });
+  wrap.innerHTML=html;
 }
 function applyDelta(i,delta){
   snapshot();
@@ -580,7 +694,7 @@ selCount.addEventListener("change",function(){
   snapshot();
   var oldCount=state.count;
   state.count=parseInt(selCount.value,10);
-  for(var i=oldCount;i<state.count;i++)state.round.startScores[i]=state.groups[i].score;
+  for(var i=oldCount;i<state.count;i++){state.round.startScores[i]=state.groups[i].score;state.round.initialScores[i]=round2(state.groups[i].score-completedSum(i));}
   save();render();updateMatchUI();toast("已切換為 "+state.count+" 組模式");
 });
 var selTheme=document.getElementById("selTheme");
@@ -621,13 +735,15 @@ document.addEventListener("keydown",function(ev){
 });
 
 /* ===== Setup / batch ===== */
-var setupIsInitial=false,setupMode="set";
+var setupIsInitial=false,setupMode="set",setupTotalRounds=0;
 function openSetup(isInitial){
   setupIsInitial=isInitial;setupMode="set";
   document.getElementById("setupTitle").textContent=isInitial?"🏁 競賽初始設定":"🚀 批次設定分數";
   document.getElementById("setupSub").textContent=isInitial?"請輸入各組的起始分數與名稱":"一次過修改各組名稱與分數";
   document.getElementById("setupConfirm").textContent=isInitial?"開始競賽":"確認套用";
   document.getElementById("setupModeToggle").hidden=isInitial;
+  setupTotalRounds=state.round.total;
+  syncSetupRoundsUI();
   Array.prototype.forEach.call(document.querySelectorAll("#setupModeToggle button"),function(b){b.classList.toggle("on",b.getAttribute("data-mode")==="set");});
   buildSetupRows();
   openOverlay("overlaySetup");
@@ -667,6 +783,7 @@ document.getElementById("setupConfirm").addEventListener("click",function(){
     names.push(name);scores.push(num);
   }
   if(!ok){toast("請填妥每組名稱，分數須為有效數字");return;}
+  if(!setupIsInitial&&setupTotalRounds>0&&setupTotalRounds<state.round.current){toast("總回合不可少於目前第 "+state.round.current+" 回合");return;}
   snapshot();
   var anySetDiff=false;
   for(var j=0;j<state.count;j++){
@@ -676,16 +793,24 @@ document.getElementById("setupConfirm").addEventListener("click",function(){
     var diff=Math.round((state.groups[j].score-before)*100)/100;
     if(diff!==0){lastDelta[j]=diff;logHistory(names[j],diff,state.groups[j].score);}
     /* 「設定為」模式同步調整本回合基準，令本回合得分不被批次改分污染；「加減」模式則計入本回合 */
-    if(!setupIsInitial&&setupMode==="set"&&diff!==0){state.round.startScores[j]=round2((state.round.startScores[j]||0)+diff);anySetDiff=true;}
+    if(!setupIsInitial&&setupMode==="set"&&diff!==0){
+      state.round.startScores[j]=round2((state.round.startScores[j]||0)+diff);
+      state.round.initialScores[j]=round2((state.round.initialScores[j]||0)+diff);
+      state.round.records.forEach(function(r){r.entries.forEach(function(e){if(e.index===j)e.total=round2(e.total+diff);});});
+      anySetDiff=true;
+    }
   }
   if(setupIsInitial){
+    var keepTotal=setupTotalRounds;
     state.round=defaultRound();
-    for(var m=0;m<8;m++)state.round.startScores[m]=state.groups[m].score;
+    state.round.total=keepTotal;
+    for(var m=0;m<8;m++){state.round.startScores[m]=state.groups[m].score;state.round.initialScores[m]=state.groups[m].score;}
     resetTimerState(false);
     logHistory("（第 1 回合開始）",0,null);
   }else if(anySetDiff){
     logHistory("（批次設定，本回合基準已同步）",0,null);
   }
+  if(!setupIsInitial)applyTotalRounds(setupTotalRounds);
   state.initialized=true;save();render();updateMatchUI();updateTimerUI();closeOverlay("overlaySetup");
   toast(setupIsInitial?"競賽開始！":"已套用批次設定");
 });
@@ -721,6 +846,7 @@ document.getElementById("resetCancel").addEventListener("click",function(){close
 function resetRoundsAndTimer(){
   var total=state.round.total;
   state.round=defaultRound();state.round.total=total;
+  for(var i=0;i<8;i++){state.round.startScores[i]=state.groups[i].score;state.round.initialScores[i]=state.groups[i].score;}
   resetTimerState(false);
 }
 document.getElementById("resetScores").addEventListener("click",function(){
@@ -758,6 +884,8 @@ function standingsText(){
   sorted.forEach(function(g,i){lines.push((i+1)+". "+g.name+"："+fmt(g.score)+" 分");});
   if(state.round.records.length||!state.round.finished){
     lines.push("","回合明細：");
+    var iniParts=[];for(var q=0;q<state.count;q++)iniParts.push(state.groups[q].name+" "+fmt(initialScore(q)));
+    lines.push("起始分："+iniParts.join("、"));
     state.round.records.forEach(function(r){
       var parts=r.entries.map(function(e){return e.name+" "+fmtDelta(e.score)+"（累計 "+fmt(e.total)+"）";});
       lines.push("第 "+r.round+" 回合："+parts.join("、")+(r.winners&&r.winners.length?"｜勝方："+r.winners.join("、"):""));
@@ -766,6 +894,8 @@ function standingsText(){
       var cur=[];for(var j=0;j<state.count;j++)cur.push(state.groups[j].name+" "+fmtDelta(roundDelta(j))+"（累計 "+fmt(state.groups[j].score)+"）");
       lines.push("第 "+state.round.current+" 回合（進行中）："+cur.join("、"));
     }
+    var totParts=[];for(var q2=0;q2<state.count;q2++)totParts.push(state.groups[q2].name+" "+fmt(state.groups[q2].score));
+    lines.push("總分："+totParts.join("、"));
   }
   return lines.join("\n");
 }
@@ -783,6 +913,7 @@ function downloadCsv(){
     lines.push((i+1)+","+csvCell(g.name)+","+fmt(g.score));
   });
   lines.push("","回合,組別,本回合得分,累計總分,勝方");
+  for(var q=0;q<state.count;q++)lines.push("起始分,"+csvCell(state.groups[q].name)+","+fmt(initialScore(q))+","+fmt(initialScore(q))+",");
   state.round.records.forEach(function(r){
     r.entries.forEach(function(e){
       lines.push(r.round+","+csvCell(e.name)+","+fmt(e.score)+","+fmt(e.total)+","+csvCell((r.winners||[]).join("、")));
@@ -793,6 +924,7 @@ function downloadCsv(){
       lines.push(state.round.current+","+csvCell(state.groups[j].name)+","+fmt(roundDelta(j))+","+fmt(state.groups[j].score)+",進行中");
     }
   }
+  for(var q2=0;q2<state.count;q2++)lines.push("總分,"+csvCell(state.groups[q2].name)+","+fmt(state.groups[q2].score)+","+fmt(state.groups[q2].score)+",");
   var blob=new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
   var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="計分成績.csv";
   document.body.appendChild(a);a.click();document.body.removeChild(a);
@@ -1007,23 +1139,67 @@ function updateMatchUI(){
   endBtn.disabled=!!r.finished;
   endBtn.textContent=(r.total>0&&r.current>=r.total&&!r.finished)?"🏁 結束最後回合":"🏁 結束本回合";
   document.getElementById("selTotalRounds").value=String(r.total);
+  Array.prototype.forEach.call(document.querySelectorAll("#quickRounds .ctl-btn"),function(b){
+    b.classList.toggle("on",parseInt(b.getAttribute("data-total"),10)===r.total);
+  });
+  var totalDots=r.total>0?r.total:Math.max(r.current,r.records.length+(r.finished?0:1));
+  var dots="";
+  for(var d=1;d<=totalDots;d++){
+    dots+='<span class="dot'+(d<=r.records.length?" done":(!r.finished&&d===r.current?" current":""))+'"></span>';
+  }
+  document.getElementById("progressDots").innerHTML=dots;
+  document.getElementById("progressText").textContent=r.finished
+    ?"已完成全部 "+r.records.length+" 回合"
+    :(r.total>0?"已完成 "+r.records.length+" / 共 "+r.total+" 回合，進行中第 "+r.current+" 回合"
+               :"已完成 "+r.records.length+" 回合，進行中第 "+r.current+" 回合（不限總回合）");
   document.getElementById("tglAutoNext").setAttribute("aria-pressed",t.autoNextRound?"true":"false");
   document.getElementById("tglAutoStart").setAttribute("aria-pressed",t.autoStartNext?"true":"false");
   document.getElementById("matchBar").classList.toggle("collapsed",!!t.collapsed);
 }
 var selTotalRounds=document.getElementById("selTotalRounds");
-(function(){
-  var o0=document.createElement("option");o0.value="0";o0.textContent="不限";selTotalRounds.appendChild(o0);
-  for(var i=1;i<=20;i++){var o=document.createElement("option");o.value=String(i);o.textContent=i+" 回合";selTotalRounds.appendChild(o);}
-})();
-selTotalRounds.addEventListener("change",function(){
-  var v=parseInt(selTotalRounds.value,10);
+var setupTotalSelect=document.getElementById("setupTotalRounds");
+[selTotalRounds,setupTotalSelect].forEach(function(sel){
+  var o0=document.createElement("option");o0.value="0";o0.textContent="不限";sel.appendChild(o0);
+  for(var i=1;i<=20;i++){var o=document.createElement("option");o.value=String(i);o.textContent=i+" 回合";sel.appendChild(o);}
+});
+function applyTotalRounds(v){
+  var reopen=state.round.finished&&(v===0||v>state.round.current);
+  state.round.total=v;
+  if(reopen){
+    state.round.finished=false;
+    state.round.current++;
+    for(var i=0;i<8;i++)state.round.startScores[i]=state.groups[i].score;
+    logHistory("（加回合，第 "+state.round.current+" 回合開始）",0,null);
+    resetTimerState(state.timer.autoStartNext);
+  }
+  return reopen;
+}
+function setTotalRounds(v){
   if(v>0&&v<state.round.current){
     toast("總回合不可少於目前第 "+state.round.current+" 回合");
-    selTotalRounds.value=String(state.round.total);return;
+    updateMatchUI();return;
   }
-  state.round.total=v;save();updateMatchUI();
-  toast(v>0?"總回合數："+v:"總回合數：不限");
+  if(state.round.finished&&(v===0||v>state.round.current))snapshot();
+  var reopen=applyTotalRounds(v);
+  save();render();updateMatchUI();updateTimerUI();
+  toast(reopen?"已加回合，進入第 "+state.round.current+" 回合":(v>0?"總回合數：共 "+v+" 回合":"總回合數：不限"));
+}
+selTotalRounds.addEventListener("change",function(){setTotalRounds(parseInt(selTotalRounds.value,10));});
+Array.prototype.forEach.call(document.querySelectorAll("#quickRounds .ctl-btn"),function(b){
+  b.addEventListener("click",function(){setTotalRounds(parseInt(b.getAttribute("data-total"),10));});
+});
+function syncSetupRoundsUI(){
+  setupTotalSelect.value=String(setupTotalRounds);
+  Array.prototype.forEach.call(document.querySelectorAll("#setupQuickRounds .ctl-btn"),function(b){
+    b.classList.toggle("on",parseInt(b.getAttribute("data-total"),10)===setupTotalRounds);
+  });
+  document.getElementById("setupRoundsNote").textContent=setupTotalRounds>0
+    ?"共 "+setupTotalRounds+" 回合：每回合分開計分，最後一回合結束自動加總排名；起始分會獨立列出。"
+    :"不限回合：每回合分開計分，隨時結束競賽加總排名；起始分會獨立列出。";
+}
+setupTotalSelect.addEventListener("change",function(){setupTotalRounds=parseInt(setupTotalSelect.value,10);syncSetupRoundsUI();});
+Array.prototype.forEach.call(document.querySelectorAll("#setupQuickRounds .ctl-btn"),function(b){
+  b.addEventListener("click",function(){setupTotalRounds=parseInt(b.getAttribute("data-total"),10);syncSetupRoundsUI();});
 });
 function roundWinners(entries){
   var best=-Infinity;
@@ -1039,14 +1215,17 @@ function openEndRound(){
   if(state.round.finished){toast("競賽已完成，可開始新競賽");return;}
   var entries=currentEntries(),winners=roundWinners(entries);
   document.getElementById("endRoundTitle").textContent="🏁 第 "+state.round.current+" 回合結算";
-  document.getElementById("endRoundSub").textContent="本回合勝方："+winners.join("、")+(winners.length>1?"（並列）":"");
-  var html="<table><thead><tr><th>組別</th><th>本回合得分</th><th>累計總分</th></tr></thead><tbody>";
+  document.getElementById("endRoundSub").textContent="本回合各組總得分如下；本回合勝方："+winners.join("、")+(winners.length>1?"（並列）":"");
+  var html="<table><thead><tr><th>組別</th><th>本回合總得分</th><th>加入後累計總分</th></tr></thead><tbody>";
   entries.forEach(function(e){
     html+="<tr><td>"+esc(e.name)+'</td><td><span class="'+(e.score>0?"delta-up":e.score<0?"delta-down":"")+'">'+fmtDelta(e.score)+"</span></td><td>"+fmt(e.total)+"</td></tr>";
   });
   document.getElementById("endRoundList").innerHTML=html+"</tbody></table>";
   var isLast=state.round.total>0&&state.round.current>=state.round.total;
   document.getElementById("endRoundConfirm").textContent=isLast?"結算並查看最終排名":"結束並進入第 "+(state.round.current+1)+" 回合";
+  document.getElementById("endRoundNote").textContent=isLast
+    ?"呢個係最後一回合，確認後自動結算：各組總分排名同每回合明細。可「復原」撤銷。"
+    :"確認後本回合得分存入回合總覽，本回合歸零開始第 "+(state.round.current+1)+" 回合，計時器按現有設定重設。可「復原」撤銷。";
   openOverlay("overlayEndRound");
 }
 function endRound(auto){
@@ -1090,45 +1269,116 @@ function buildRoundTableHTML(){
   var cols=[];for(var c=0;c<=maxIdx;c++)cols.push(c);
   var html='<table class="round-table"><thead><tr><th>回合</th>';
   cols.forEach(function(c){html+="<th>"+esc(columnName(c))+"</th>";});
-  html+="<th>勝方</th></tr></thead><tbody>";
-  if(!state.round.records.length&&state.round.finished){
-    html+='<tr><td colspan="'+(cols.length+2)+'"><div class="history-empty">暫時未有已完成回合</div></td></tr>';
-  }
+  html+="<th>該回合最高分</th></tr></thead><tbody>";
+  /* 起始分獨立一行，唔同回合分混淆 */
+  html+='<tr class="start-row"><td data-label="回合">起始分</td>';
+  cols.forEach(function(c){
+    html+='<td data-label="'+esc(columnName(c))+' 起始分">'+fmt(initialScore(c))+"</td>";
+  });
+  html+='<td data-label="該回合最高分">—</td></tr>';
   state.round.records.forEach(function(r){
+    var best=-Infinity;
+    r.entries.forEach(function(e){if(e.score>best)best=e.score;});
     html+='<tr><td data-label="回合">第 '+r.round+" 回合</td>";
     cols.forEach(function(c){
       var e=null;
       r.entries.forEach(function(x){if(x.index===c)e=x;});
-      html+='<td data-label="'+esc(columnName(c))+'">'+(e?'<span class="'+(e.score>0?"delta-up":e.score<0?"delta-down":"")+'">'+fmtDelta(e.score)+'</span><span class="cum">累計 '+fmt(e.total)+"</span>":"—")+"</td>";
+      if(e){
+        html+='<td data-label="'+esc(columnName(c))+'"'+(e.score===best?' class="best"':"")+'>'
+          +'<button type="button" class="edit-cell" data-round="'+r.round+'" data-index="'+c+'" aria-label="修改第 '+r.round+" 回合 "+esc(columnName(c))+' 得分（現時 '+fmt(e.score)+'）">'
+          +'<span class="'+(e.score>0?"delta-up":e.score<0?"delta-down":"")+'">'+fmtDelta(e.score)+'</span><span class="pen">✏️</span></button>'
+          +'<span class="cum">累計 '+fmt(e.total)+"</span></td>";
+      }else{
+        html+='<td data-label="'+esc(columnName(c))+'">—</td>';
+      }
     });
-    html+='<td class="winner-cell" data-label="勝方">'+esc((r.winners||[]).join("、")||"—")+"</td></tr>";
+    html+='<td class="winner-cell" data-label="該回合最高分">'+esc((r.winners||[]).join("、")||"—")+"</td></tr>";
   });
   if(!state.round.finished){
     var cur=currentEntries(),leaders=roundWinners(cur);
+    var curBest=-Infinity;cur.forEach(function(e){if(e.score>curBest)curBest=e.score;});
     html+='<tr class="provisional"><td data-label="回合">第 '+state.round.current+" 回合（進行中）</td>";
     cols.forEach(function(c){
       var e=null;cur.forEach(function(x){if(x.index===c)e=x;});
-      html+='<td data-label="'+esc(columnName(c))+'">'+(e?fmtDelta(e.score)+'<span class="cum">累計 '+fmt(e.total)+"</span>":"—")+"</td>";
+      html+='<td data-label="'+esc(columnName(c))+'"'+(e&&e.score===curBest?' class="best"':"")+'>'+(e?fmtDelta(e.score)+'<span class="cum">累計 '+fmt(e.total)+"</span>":"—")+"</td>";
     });
     html+='<td data-label="目前領先">'+esc(leaders.join("、"))+"</td></tr>";
   }
-  html+="</tbody><tfoot><tr><td data-label=\"總計\">已完成回合總計</td>";
+  html+="</tbody><tfoot><tr><td data-label=\"總分\">總分</td>";
   cols.forEach(function(c){
-    var sum=0,seen=false;
-    state.round.records.forEach(function(r){r.entries.forEach(function(e){if(e.index===c){sum=round2(sum+e.score);seen=true;}});});
-    html+='<td data-label="'+esc(columnName(c))+' 總計">'+(seen?fmtDelta(sum):"—")+"</td>";
+    var tot=c<state.count?state.groups[c].score:round2(initialScore(c)+completedSum(c));
+    html+='<td data-label="'+esc(columnName(c))+' 總分">'+fmt(tot)+"</td>";
   });
-  html+='<td data-label="勝方">—</td></tr><tr><td data-label="總分">現時累計總分</td>';
-  cols.forEach(function(c){
-    html+='<td data-label="'+esc(columnName(c))+' 總分">'+(c<state.count?fmt(state.groups[c].score):"—")+"</td>";
-  });
-  html+='<td data-label="勝方">—</td></tr></tfoot></table>';
+  var leadNames=roundWinners(currentEntries().map(function(e){return{name:e.name,score:e.total};}));
+  html+='<td class="winner-cell" data-label="總分領先">👑 '+esc(leadNames.join("、"))+"</td></tr></tfoot></table>";
   return html;
 }
-document.getElementById("btnRoundRecords").addEventListener("click",function(){
-  document.getElementById("roundRecordsWrap").innerHTML=buildRoundTableHTML();
+function renderRoundTableInto(el){
+  el.innerHTML=buildRoundTableHTML();
+  Array.prototype.forEach.call(el.querySelectorAll(".edit-cell"),function(btn){
+    btn.addEventListener("click",function(){
+      openEditRound(parseInt(btn.getAttribute("data-round"),10),parseInt(btn.getAttribute("data-index"),10));
+    });
+  });
+}
+function openRoundsOverview(){
+  renderRoundTableInto(document.getElementById("roundRecordsWrap"));
   openOverlay("overlayRounds");
+}
+/* ===== 修改已完成回合分數 ===== */
+var editTarget=null;
+function openEditRound(roundNum,index){
+  var rec=null,entry=null;
+  state.round.records.forEach(function(r){if(r.round===roundNum){rec=r;r.entries.forEach(function(e){if(e.index===index)entry=e;});}});
+  if(!rec||!entry)return;
+  editTarget={round:roundNum,index:index};
+  document.getElementById("editRoundTitle").textContent="✏️ 修改第 "+roundNum+" 回合分數";
+  document.getElementById("editRoundSub").textContent=columnName(index)+" 第 "+roundNum+" 回合得分（現時 "+fmt(entry.score)+" 分，可負數或小數）";
+  var input=document.getElementById("editRoundInput");
+  input.value=fmt(entry.score);
+  input.classList.remove("err");
+  openOverlay("overlayEditRound");
+  setTimeout(function(){input.focus();input.select();},60);
+}
+document.getElementById("editRoundCancel").addEventListener("click",function(){closeOverlay("overlayEditRound");});
+document.getElementById("editRoundInput").addEventListener("keydown",function(ev){
+  if(ev.key==="Enter"){ev.preventDefault();document.getElementById("editRoundConfirm").click();}
 });
+document.getElementById("editRoundConfirm").addEventListener("click",function(){
+  if(!editTarget)return;
+  var input=document.getElementById("editRoundInput");
+  var v=input.value.trim(),num=Number(v);
+  if(v===""||!isFinite(num)){
+    input.classList.remove("err");void input.offsetWidth;input.classList.add("err");
+    toast("請輸入有效數字（可為負數或小數）");input.focus();return;
+  }
+  num=round2(num);
+  var rec=null,entry=null;
+  state.round.records.forEach(function(r){if(r.round===editTarget.round){rec=r;r.entries.forEach(function(e){if(e.index===editTarget.index)entry=e;});}});
+  if(!rec||!entry){closeOverlay("overlayEditRound");return;}
+  var old=entry.score,diff=round2(num-old);
+  closeOverlay("overlayEditRound");
+  if(diff===0){toast("分數無改動");return;}
+  snapshot();
+  entry.score=num;
+  rec.winners=roundWinners(rec.entries);
+  /* 重算該組之後每回合累計，令累計同 起始分+各回合 一致 */
+  var running=initialScore(editTarget.index);
+  state.round.records.forEach(function(r){
+    r.entries.forEach(function(e){
+      if(e.index===editTarget.index){running=round2(running+e.score);e.total=running;}
+    });
+  });
+  state.groups[editTarget.index].score=round2(state.groups[editTarget.index].score+diff);
+  state.round.startScores[editTarget.index]=round2((state.round.startScores[editTarget.index]||0)+diff);
+  logHistory(columnName(editTarget.index)+"（改第 "+editTarget.round+" 回合 "+fmt(old)+"→"+fmt(num)+"）",diff,state.groups[editTarget.index].score);
+  save();render();updateMatchUI();
+  if(document.getElementById("overlayRounds").classList.contains("open"))renderRoundTableInto(document.getElementById("roundRecordsWrap"));
+  if(document.getElementById("overlayFinal").classList.contains("open"))openFinal();
+  toast("已修改第 "+editTarget.round+" 回合，總分已重算");
+});
+document.getElementById("btnRoundRecords").addEventListener("click",openRoundsOverview);
+document.getElementById("btnStandingsRounds").addEventListener("click",openRoundsOverview);
 document.getElementById("roundsClose").addEventListener("click",function(){closeOverlay("overlayRounds");});
 document.getElementById("roundsCopy").addEventListener("click",function(){copyText(standingsText());});
 document.getElementById("roundsCsv").addEventListener("click",downloadCsv);
@@ -1144,8 +1394,10 @@ function openFinal(){
       +'<div class="rank-score">'+fmt(state.groups[gi].score)+" 分</div></div>";
   });
   document.getElementById("rankList").innerHTML=html;
-  document.getElementById("finalSub").textContent=champions.length>1?"並列冠軍："+champions.join("、"):"冠軍："+champions[0];
-  document.getElementById("finalRoundsWrap").innerHTML=buildRoundTableHTML();
+  document.getElementById("finalTitle").textContent=state.round.finished?"🏆 競賽完成":"🏆 競賽結算（進行中）";
+  document.getElementById("finalSub").textContent=(champions.length>1?"並列冠軍："+champions.join("、"):"冠軍："+champions[0])
+    +"｜已完成 "+state.round.records.length+" 回合，總分 = 起始分 + 各回合得分";
+  renderRoundTableInto(document.getElementById("finalRoundsWrap"));
   openOverlay("overlayFinal");
 }
 document.getElementById("btnFinish").addEventListener("click",openFinal);
