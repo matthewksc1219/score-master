@@ -263,6 +263,126 @@ html[data-mode="light"] .ctl-btn.end-round{color:#b45309}
 .edit-input.err{border-color:#f43f5e;animation:shake .35s ease}
 .toast{position:fixed;left:50%;bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%) translateY(20px);background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:12px;padding:12px 22px;font-size:15px;font-weight:600;z-index:80;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:92vw;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,.45)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ===== 組別數量選擇 / 設定彈窗固定底部掣 ===== */
+.setup-count{background:var(--card2);border:1px solid var(--border-soft);border-radius:14px;padding:12px 16px;margin-bottom:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.setup-count .sc-label{font-size:15px;font-weight:800;color:var(--gold);white-space:nowrap}
+.count-btns{display:inline-flex;gap:6px;flex-wrap:wrap}
+.count-btns .ctl-btn{padding:8px 13px;min-height:40px}
+.count-btns .ctl-btn.on{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.setup-count .sc-note{flex-basis:100%;font-size:13px;color:var(--muted);line-height:1.45}
+.setup-count .sc-note.warn{color:#fb923c}
+html[data-mode="light"] .setup-count .sc-note.warn{color:#c2410c}
+#overlaySetup .modal{display:flex;flex-direction:column;max-height:calc(100dvh - 36px)}
+#overlaySetup h2,#overlaySetup .sub,#overlaySetup .mode-toggle,#overlaySetup .setup-count,#overlaySetup .setup-rounds,#overlaySetup .modal-actions{flex:none}
+#overlaySetup .setup-rows{flex:1 1 auto;min-height:0;max-height:none}
+.setup-rounds{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 16px;margin-bottom:12px}
+.setup-rounds .sr-label{margin-bottom:0}
+.setup-rounds .sr-note{flex-basis:100%;margin-top:2px}
+.setup-row{padding:11px 16px}
+.setup-rows{gap:10px}
+
+/* ===== 一頁顯示（平板/桌面）：100dvh 高度預算，頁面唔捲 ===== */
+@media(min-width:641px){
+  html,body{height:100dvh}
+  body{display:flex;flex-direction:column;overflow:hidden}
+  header{flex:none;padding:7px 14px;gap:10px;flex-wrap:nowrap}
+  .brand{font-size:18px}
+  .toolbar{flex-wrap:nowrap;gap:6px}
+  .tool{padding:6px 9px;font-size:13px;min-height:34px}
+  main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;padding:12px 16px;gap:10px}
+  .match-bar{flex:none;padding:9px 14px;margin-bottom:0}
+  .match-body{gap:7px 14px}
+  .timer-block{gap:10px}
+  .timer-display{font-size:38px;min-width:2.35em}
+  .seg button{padding:6px 11px;min-height:34px;font-size:14px}
+  .time-up{font-size:13px;padding:3px 10px}
+  .match-group{gap:6px}
+  .ctl-btn{padding:7px 11px;font-size:14px;min-height:36px}
+  .ctl-btn.primary{font-size:15px;padding:7px 16px}
+  .custom-time input{width:62px;min-height:36px;padding:6px 4px;font-size:14px}
+  .round-label{font-size:18px}
+  .total-label{font-size:13px}
+  .toggle-btn{padding:6px 11px;min-height:34px;font-size:12.5px}
+  .standings-strip{flex:none;flex-wrap:nowrap;overflow:hidden;padding:7px 12px;margin-bottom:0;gap:6px}
+  .standings-title{flex:none;font-size:15px}
+  .stand-chip{padding:4px 11px;font-size:14px;min-width:0}
+  .stand-chip .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .stand-chip .tot{flex:none;font-size:16px}
+  .standings-strip .ctl-btn{flex:none}
+
+  .standings-strip[data-count="5"] .stand-chip .cur,.standings-strip[data-count="6"] .stand-chip .cur,.standings-strip[data-count="7"] .stand-chip .cur,.standings-strip[data-count="8"] .stand-chip .cur{display:none}
+  .standings-strip[data-count="7"] .stand-chip,.standings-strip[data-count="8"] .stand-chip{padding:4px 8px;font-size:13px;gap:5px}
+  .stand-chip .nm{min-width:2.2em}
+  .board{flex:1;min-height:0;gap:14px}
+  .board[data-count="2"],.board[data-count="3"],.board[data-count="4"]{grid-template-rows:minmax(0,1fr)}
+  .board[data-count="5"],.board[data-count="6"],.board[data-count="7"],.board[data-count="8"]{grid-template-rows:repeat(2,minmax(0,1fr))}
+  .card{min-height:0;height:100%;padding:16px 18px 14px}
+  .team-name{font-size:clamp(20px,2.2vw,28px);margin-bottom:12px}
+  .score-box{flex:1;min-height:0}
+  .score{font-size:clamp(52px,6.5vw,92px)}
+  .spacer{flex:none;min-height:0;padding:9px 0 2px;gap:6px}
+  .bd-box{padding:7px 10px}
+  .bd-value{font-size:26px}
+  .last-change{font-size:13px;padding:2px 11px}
+  .controls{gap:7px;margin-top:9px}
+  .denom{min-height:40px;padding:8px 1px}
+  .custom-row input{min-height:40px;padding:8px}
+  .submit{min-height:40px}
+  /* 5-8 組：兩行卡，元素按比例收細，掣保持可撳 */
+  .board[data-count="5"] .card,.board[data-count="6"] .card,.board[data-count="7"] .card,.board[data-count="8"] .card{min-height:0;padding:9px 12px}
+  .board[data-count="5"] .team-name,.board[data-count="6"] .team-name,.board[data-count="7"] .team-name,.board[data-count="8"] .team-name{font-size:18px;margin-bottom:5px}
+  .board[data-count="5"] .score,.board[data-count="6"] .score,.board[data-count="7"] .score,.board[data-count="8"] .score{font-size:clamp(30px,4vw,54px)}
+  .board[data-count="5"] .spacer,.board[data-count="6"] .spacer,.board[data-count="7"] .spacer,.board[data-count="8"] .spacer{padding:5px 0 0}
+  .board[data-count="5"] .bd-box,.board[data-count="6"] .bd-box,.board[data-count="7"] .bd-box,.board[data-count="8"] .bd-box{display:flex;align-items:baseline;justify-content:center;gap:5px;flex-wrap:wrap;padding:4px 6px}
+  .board[data-count="5"] .bd-label,.board[data-count="6"] .bd-label,.board[data-count="7"] .bd-label,.board[data-count="8"] .bd-label{font-size:12px}
+  .board[data-count="5"] .bd-value,.board[data-count="6"] .bd-value,.board[data-count="7"] .bd-value,.board[data-count="8"] .bd-value{font-size:19px}
+  .board[data-count="5"] .bd-sub,.board[data-count="6"] .bd-sub,.board[data-count="7"] .bd-sub,.board[data-count="8"] .bd-sub{display:none}
+  .board[data-count="5"] .last-change,.board[data-count="6"] .last-change,.board[data-count="7"] .last-change,.board[data-count="8"] .last-change{display:none}
+  .board[data-count="5"] .controls,.board[data-count="6"] .controls,.board[data-count="7"] .controls,.board[data-count="8"] .controls{gap:4px;margin-top:6px}
+  .board[data-count="5"] .denom,.board[data-count="6"] .denom,.board[data-count="7"] .denom,.board[data-count="8"] .denom{min-height:36px;padding:5px 1px;font-size:14px}
+  .board[data-count="5"] .custom-row input,.board[data-count="6"] .custom-row input,.board[data-count="7"] .custom-row input,.board[data-count="8"] .custom-row input{min-height:36px;padding:5px 6px;font-size:14px}
+  .board[data-count="5"] .submit,.board[data-count="6"] .submit,.board[data-count="7"] .submit,.board[data-count="8"] .submit{min-height:36px}
+}
+@media(min-width:641px) and (max-width:1180px){
+  .tool{padding:6px 7px;font-size:12.5px}
+  .brand{font-size:16px}
+  .stand-chip .cur{display:none}
+  .progress-text{display:none}
+  .timer-display{font-size:34px}
+  .ctl-btn{padding:6px 9px;font-size:13.5px}
+  .toggle-btn{font-size:12px;padding:5px 9px}
+}
+@media(min-width:641px) and (max-width:900px){
+  header{flex-wrap:wrap}
+  .toolbar{flex-wrap:wrap;justify-content:flex-start}
+  .board[data-count="3"],.board[data-count="5"],.board[data-count="6"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .board[data-count="4"]{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+  .board[data-count="7"],.board[data-count="8"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .card{padding:14px 12px 12px}
+  .denom{font-size:13px}
+  .board[data-count="7"] .denom,.board[data-count="8"] .denom{font-size:11.5px}
+  .board[data-count="7"] .team-name,.board[data-count="8"] .team-name{font-size:16px}
+  .standings-title{display:none}
+}
+@media(min-width:641px) and (max-height:840px){
+  header{padding:5px 14px}
+  .match-bar{padding:7px 14px}
+  .match-body{gap:6px 12px}
+  .standings-strip{padding:5px 12px}
+  main{padding:10px 16px;gap:8px}
+}
+@media(min-width:641px) and (max-height:700px){
+  .timer-display{font-size:30px}
+  .match-bar{padding:7px 12px}
+  .standings-strip{padding:5px 12px}
+  main{padding:9px 14px;gap:8px}
+  .card{padding:12px 16px 11px}
+  .team-name{margin-bottom:8px}
+  .bd-value{font-size:22px}
+  .denom{min-height:37px}
+  .custom-row input,.submit{min-height:37px}
+}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -365,10 +485,23 @@ html[data-mode="light"] .ctl-btn.end-round{color:#b45309}
 <div class="overlay" id="overlaySetup" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
   <div class="modal">
     <h2 id="setupTitle">🏁 競賽初始設定</h2>
-    <p class="sub" id="setupSub">請輸入各組的起始分數與名稱</p>
+    <p class="sub" id="setupSub">請選擇組別數量，並輸入各組名稱、起始分數與總回合數</p>
     <div class="mode-toggle" id="setupModeToggle" hidden>
       <button type="button" data-mode="set" class="on">設定為</button>
       <button type="button" data-mode="delta">加減</button>
+    </div>
+    <div class="setup-count" id="setupCountBox">
+      <span class="sc-label">👥 組別數量</span>
+      <span class="count-btns" id="setupCountBtns" role="group" aria-label="組別數量選擇">
+        <button type="button" class="ctl-btn" data-count="2">2 組</button>
+        <button type="button" class="ctl-btn" data-count="3">3 組</button>
+        <button type="button" class="ctl-btn" data-count="4">4 組</button>
+        <button type="button" class="ctl-btn" data-count="5">5 組</button>
+        <button type="button" class="ctl-btn" data-count="6">6 組</button>
+        <button type="button" class="ctl-btn" data-count="7">7 組</button>
+        <button type="button" class="ctl-btn" data-count="8">8 組</button>
+      </span>
+      <span class="sc-note" id="setupCountNote"></span>
     </div>
     <div class="setup-rounds" id="setupRounds">
       <div class="sr-label">🔁 總回合數</div>
@@ -622,7 +755,7 @@ function render(){
     html+='<div class="score-box"><span class="score-label">總分</span><div class="score" id="score-'+i+'">'+esc(fmt(g.score))+'</div></div>';
     var rd=roundDelta(i),sub=completedSubtotal(i),ini=initialScore(i);
     html+='<div class="spacer"><div class="breakdown">'
-      +'<div class="bd-box"><div class="bd-label">'+(state.round.finished?"競賽已完成":"本回合得分（第 "+state.round.current+" 回合）")+'</div>'
+      +'<div class="bd-box"><div class="bd-label">'+(state.round.finished?"競賽已完成":(state.count>=5?"本回合得分":"本回合得分（第 "+state.round.current+" 回合）"))+'</div>'
       +'<div class="bd-value'+(rd>0?" up":rd<0?" down":"")+'">'+fmtDelta(rd)+'</div></div>'
       +'<div class="bd-box"><div class="bd-label">已完成小計</div>'
       +'<div class="bd-value">'+fmt(sub)+'</div>'
@@ -658,6 +791,7 @@ function render(){
 function renderStandings(){
   var wrap=document.getElementById("standingsChips");
   if(!wrap)return;
+  if(wrap.parentNode)wrap.parentNode.setAttribute("data-count",String(state.count));
   var idx=[];for(var i=0;i<state.count;i++)idx.push(i);
   idx.sort(function(a,b){return state.groups[b].score-state.groups[a].score;});
   var lead=leaderIndex(),html="",rank=0,prev=null;
@@ -736,14 +870,40 @@ document.addEventListener("keydown",function(ev){
 
 /* ===== Setup / batch ===== */
 var setupIsInitial=false,setupMode="set",setupTotalRounds=0;
+var setupCount=3,setupOriginalCount=3;
+var setupDraftNames=[],setupDraftSet=[],setupDraftDelta=[];
+function harvestSetupDraft(){
+  for(var i=0;i<setupCount;i++){
+    var nEl=document.getElementById("setup-name-"+i),sEl=document.getElementById("setup-score-"+i);
+    if(nEl)setupDraftNames[i]=nEl.value;
+    if(sEl){if(setupMode==="delta"&&!setupIsInitial)setupDraftDelta[i]=sEl.value;else setupDraftSet[i]=sEl.value;}
+  }
+}
+function syncSetupCountUI(){
+  Array.prototype.forEach.call(document.querySelectorAll("#setupCountBtns .ctl-btn"),function(b){
+    b.classList.toggle("on",parseInt(b.getAttribute("data-count"),10)===setupCount);
+  });
+  var note=document.getElementById("setupCountNote");
+  var midGame=!setupIsInitial&&(state.round.records.length>0||state.round.current>1||state.round.finished);
+  if(midGame&&setupCount!==setupOriginalCount){
+    note.textContent="⚠️ 比賽進行中改組數：已完成回合紀錄會保留原組名同分數，回合總覽仍會顯示；被移除的組別唔再計新分，之後加返會還原佢原本嘅名同分。改名只影響之後顯示，歷史紀錄保留舊名。";
+    note.classList.add("warn");
+  }else{
+    note.textContent=setupIsInitial?"揀幾多組，下面即刻顯示幾多行，逐組改名同填起始分；空白名會自動用「第N組」。":"改組數或改名都喺呢度一次過搞掂；空白名會自動用「第N組」。";
+    note.classList.remove("warn");
+  }
+}
 function openSetup(isInitial){
   setupIsInitial=isInitial;setupMode="set";
+  setupCount=state.count;setupOriginalCount=state.count;
+  setupDraftNames=[];setupDraftSet=[];setupDraftDelta=[];
+  for(var i=0;i<8;i++){setupDraftNames.push(state.groups[i].name);setupDraftSet.push(fmt(state.groups[i].score));setupDraftDelta.push("0");}
   document.getElementById("setupTitle").textContent=isInitial?"🏁 競賽初始設定":"🚀 批次設定分數";
-  document.getElementById("setupSub").textContent=isInitial?"請輸入各組的起始分數與名稱":"一次過修改各組名稱與分數";
+  document.getElementById("setupSub").textContent=isInitial?"請選擇組別數量，並輸入各組名稱、起始分數與總回合數":"一次過修改組別數量、各組名稱與分數";
   document.getElementById("setupConfirm").textContent=isInitial?"開始競賽":"確認套用";
   document.getElementById("setupModeToggle").hidden=isInitial;
   setupTotalRounds=state.round.total;
-  syncSetupRoundsUI();
+  syncSetupRoundsUI();syncSetupCountUI();
   Array.prototype.forEach.call(document.querySelectorAll("#setupModeToggle button"),function(b){b.classList.toggle("on",b.getAttribute("data-mode")==="set");});
   buildSetupRows();
   openOverlay("overlaySetup");
@@ -752,17 +912,27 @@ function openSetup(isInitial){
 function buildSetupRows(){
   var wrap=document.getElementById("setupRows");var html="";
   var scoreLabel=setupIsInitial?"初始分數":(setupMode==="set"?"設定分數":"加減分數");
-  for(var i=0;i<state.count;i++){
-    var val=setupMode==="delta"&&!setupIsInitial?0:state.groups[i].score;
-    html+='<div class="setup-row"><div class="field"><label for="setup-name-'+i+'">組別 '+(i+1)+' 名稱</label>'
-      +'<input class="name-input" id="setup-name-'+i+'" type="text" maxlength="20" value="'+esc(state.groups[i].name)+'"></div>'
+  for(var i=0;i<setupCount;i++){
+    var val=setupMode==="delta"&&!setupIsInitial?setupDraftDelta[i]:setupDraftSet[i];
+    html+='<div class="setup-row"><div class="field"><label for="setup-name-'+i+'">組別 '+(i+1)+' 名稱（可改名）</label>'
+      +'<input class="name-input" id="setup-name-'+i+'" type="text" maxlength="20" placeholder="第'+CN[i]+'組" value="'+esc(setupDraftNames[i])+'"></div>'
       +'<div class="field score-field"><label for="setup-score-'+i+'">'+scoreLabel+'</label>'
-      +'<input class="score-input" id="setup-score-'+i+'" type="text" inputmode="decimal" value="'+esc(fmt(val))+'"></div></div>';
+      +'<input class="score-input" id="setup-score-'+i+'" type="text" inputmode="decimal" value="'+esc(val)+'"></div></div>';
   }
   wrap.innerHTML=html;
 }
+Array.prototype.forEach.call(document.querySelectorAll("#setupCountBtns .ctl-btn"),function(b){
+  b.addEventListener("click",function(){
+    var n=parseInt(b.getAttribute("data-count"),10);
+    if(n===setupCount)return;
+    harvestSetupDraft();
+    setupCount=n;
+    syncSetupCountUI();buildSetupRows();
+  });
+});
 Array.prototype.forEach.call(document.querySelectorAll("#setupModeToggle button"),function(b){
   b.addEventListener("click",function(){
+    harvestSetupDraft();
     setupMode=b.getAttribute("data-mode");
     Array.prototype.forEach.call(document.querySelectorAll("#setupModeToggle button"),function(x){x.classList.toggle("on",x===b);});
     buildSetupRows();
@@ -774,32 +944,57 @@ document.getElementById("setupCancel").addEventListener("click",function(){
   if(setupIsInitial){state.initialized=true;save();}
 });
 document.getElementById("setupConfirm").addEventListener("click",function(){
+  harvestSetupDraft();
   var names=[],scores=[],ok=true;
-  for(var i=0;i<state.count;i++){
-    var nEl=document.getElementById("setup-name-"+i),sEl=document.getElementById("setup-score-"+i);
-    var name=nEl.value.trim(),num=Number(sEl.value.trim());
-    nEl.classList.toggle("err",name==="");sEl.classList.toggle("err",sEl.value.trim()===""||!isFinite(num));
-    if(name===""||sEl.value.trim()===""||!isFinite(num))ok=false;
+  for(var i=0;i<setupCount;i++){
+    var sEl=document.getElementById("setup-score-"+i);
+    var name=(setupDraftNames[i]||"").trim().slice(0,20);
+    if(name==="")name="第"+CN[i]+"組";
+    var raw=setupMode==="delta"&&!setupIsInitial?setupDraftDelta[i]:setupDraftSet[i];
+    var num=Number(String(raw).trim());
+    if(sEl)sEl.classList.toggle("err",String(raw).trim()===""||!isFinite(num));
+    if(String(raw).trim()===""||!isFinite(num))ok=false;
     names.push(name);scores.push(num);
   }
-  if(!ok){toast("請填妥每組名稱，分數須為有效數字");return;}
+  if(!ok){toast("分數須為有效數字（名稱空白會自動用預設名）");return;}
   if(!setupIsInitial&&setupTotalRounds>0&&setupTotalRounds<state.round.current){toast("總回合不可少於目前第 "+state.round.current+" 回合");return;}
+  var hasDup=new Set(names).size!==names.length;
   snapshot();
   var anySetDiff=false;
-  for(var j=0;j<state.count;j++){
+  for(var j=0;j<setupCount;j++){
     var before=state.groups[j].score;
+    var wasActive=j<setupOriginalCount;
     state.groups[j].name=names[j];
     state.groups[j].score=setupMode==="delta"&&!setupIsInitial?Math.round((before+scores[j])*100)/100:Math.round(scores[j]*100)/100;
     var diff=Math.round((state.groups[j].score-before)*100)/100;
-    if(diff!==0){lastDelta[j]=diff;logHistory(names[j],diff,state.groups[j].score);}
-    /* 「設定為」模式同步調整本回合基準，令本回合得分不被批次改分污染；「加減」模式則計入本回合 */
-    if(!setupIsInitial&&setupMode==="set"&&diff!==0){
-      state.round.startScores[j]=round2((state.round.startScores[j]||0)+diff);
-      state.round.initialScores[j]=round2((state.round.initialScores[j]||0)+diff);
-      state.round.records.forEach(function(r){r.entries.forEach(function(e){if(e.index===j)e.total=round2(e.total+diff);});});
-      anySetDiff=true;
+    if(diff!==0&&(setupIsInitial||wasActive)){lastDelta[j]=diff;logHistory(names[j],diff,state.groups[j].score);}
+    if(!setupIsInitial&&setupMode==="set"){
+      if(wasActive){
+        /* 「設定為」同步調整本回合基準，令本回合得分不被批次改分污染 */
+        if(diff!==0){
+          state.round.startScores[j]=round2((state.round.startScores[j]||0)+diff);
+          state.round.initialScores[j]=round2((state.round.initialScores[j]||0)+diff);
+          state.round.records.forEach(function(r){r.entries.forEach(function(e){if(e.index===j)e.total=round2(e.total+diff);});});
+          anySetDiff=true;
+        }
+      }else{
+        /* 新加入組別：所填分數作總分，本回合由 0 起計 */
+        state.round.startScores[j]=state.groups[j].score;
+        state.round.initialScores[j]=round2(state.groups[j].score-completedSum(j));
+        var runSet=state.round.initialScores[j];
+        state.round.records.forEach(function(r){r.entries.forEach(function(e){if(e.index===j){runSet=round2(runSet+e.score);e.total=runSet;}});});
+      }
+    }
+    if(!setupIsInitial&&setupMode==="delta"&&!wasActive){
+      /* 新加入組別用加減模式：加減計入本回合，基準為加入前分數 */
+      state.round.startScores[j]=before;
+      state.round.initialScores[j]=round2(before-completedSum(j));
+      var runDelta=state.round.initialScores[j];
+      state.round.records.forEach(function(r){r.entries.forEach(function(e){if(e.index===j){runDelta=round2(runDelta+e.score);e.total=runDelta;}});});
     }
   }
+  state.count=setupCount;
+  selCount.value=String(state.count);
   if(setupIsInitial){
     var keepTotal=setupTotalRounds;
     state.round=defaultRound();
@@ -812,7 +1007,7 @@ document.getElementById("setupConfirm").addEventListener("click",function(){
   }
   if(!setupIsInitial)applyTotalRounds(setupTotalRounds);
   state.initialized=true;save();render();updateMatchUI();updateTimerUI();closeOverlay("overlaySetup");
-  toast(setupIsInitial?"競賽開始！":"已套用批次設定");
+  toast((setupIsInitial?"競賽開始！共 "+setupCount+" 組":"已套用批次設定，共 "+setupCount+" 組")+(hasDup?"（有組別同名，已照填寫套用）":""));
 });
 
 /* ===== Denominations ===== */
